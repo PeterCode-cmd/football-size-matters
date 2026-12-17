@@ -2,8 +2,8 @@
 
 **How much do population, land area and wealth explain about which national teams were strong in the 21st century?**
 An end-to-end data project: a reproducible pipeline over 50,000 international matches, an Elo engine written from scratch,
-a DuckDB warehouse, a player-level talent layer from Transfermarkt (1.9M appearances), statistical models with
-robustness checks and an interactive explorer.
+a DuckDB warehouse, a player-level talent layer from Transfermarkt (1.9M appearances, 3.2M lineup rows),
+panel and causal-direction models, robustness checks and an interactive explorer.
 
 <p align="center"><img src="reports/figures/01_size_vs_elo.png" width="820" alt="Population vs mean Elo rating for 206 national teams"></p>
 
@@ -24,6 +24,10 @@ robustness checks and an interactive explorer.
 | 7 | **Size works mostly through producing players.** About **two thirds** of the population and wealth effects run through the market value of a country's best 26 players, and the 10M plateau appears in player production itself. | [Talent](#7-talent-where-the-size-effect-comes-from) |
 | 8 | **In Europe, squad value explains 94% of national-team strength.** Every 10× in the value of the best 26 players is worth ≈ +324 Elo. | same |
 | 9 | **Poland: average globally, below par in Europe, and the gap is conversion, not talent.** Poland produces exactly the talent a European country of its size and wealth should (−1%), but its results match a €196M squad, not the €253M one it has (#32 of 46 in conversion). | [Poland](#poland-talent-is-not-the-problem) |
+| 10 | **Talent drives results, not the reverse.** Within countries, last year's squad value predicts this year's Elo, while last year's Elo does not predict squad value (p = 0.68). Year-to-year GDP changes do not move Elo at all. | [Panel](#8-talent-drives-results-not-the-other-way-round) |
+| 11 | **Firing the coach after a bad tournament is the norm, and stability is not rewarded.** Coaches are replaced after 78% of the worst tournaments vs 52% of the best; teams with a new coach do slightly *better* relative to Elo. Poland had the highest turnover of any regular qualifier: 7 coaches at 8 tournaments. | [Coaches](#9-coaches-fired-after-bad-tournaments-but-stability-does-not-pay) |
+| 12 | **"Choking at tournaments" is mostly luck.** Teams' results relative to Elo do not persist from one tournament to the next (split-half r = 0.04). Poland's below-expectation record (6 of 8 tournaments) is well within chance (p = 0.39). | same |
+| 13 | **Diaspora fills gaps; it doesn't create giants.** Morocco (84%) and Algeria (79%) build squads from players born abroad; Poland (6%) is almost entirely homegrown and loses only 4% of its home-born talent to other countries. | [Diaspora](#10-diaspora-who-imports-talent-who-loses-it) |
 
 ---
 
@@ -46,7 +50,9 @@ flowchart LR
     M --> TL[04_talent.sql<br>big-five minutes,<br>best-26 squad value]
     M --> AN[analysis.py<br>OLS, segmented regression,<br>random forest, bootstrap]
     TL --> TA[talent.py<br>mediation, European<br>talent vs conversion]
+    TA --> DD[deepdive.py<br>coaches, selection, diaspora,<br>panel, Elo calibration]
     TA --> R
+    DD --> R
     AN --> R[results.json<br>figures, tables]
     AN --> DASH[docs/index.html<br>interactive explorer]
 ```
@@ -57,9 +63,9 @@ flowchart LR
 | Warehouse | **DuckDB** + plain SQL files | Staging → tournaments → marts. Window functions, `QUALIFY`, gaps-and-islands, `ASOF JOIN`, macros |
 | Rating engine | Python / NumPy | World Football Elo formula, ~1 s for all 50k matches |
 | Entity resolution | Python | 211 FIFA teams mapped to ISO codes; UK home nations, territories and historical names handled explicitly |
-| Modelling | statsmodels, scikit-learn, SciPy | HC3 robust SEs, bootstrap CIs, segmented regression, random forest + permutation importance + partial dependence |
+| Modelling | statsmodels, scikit-learn, SciPy | HC3 / clustered SEs, bootstrap CIs, segmented regression, random forest, mediation, two-way fixed effects, cross-lagged panel, long differences, logit |
 | Output | matplotlib, Plotly.js | 8 static figures for this README, one self-contained interactive HTML page for GitHub Pages |
-| Quality | pytest, ruff, GitHub Actions | 40 tests: unit tests on synthetic fixtures + integration tests that cross-check results against an independent dataset |
+| Quality | pytest, ruff, GitHub Actions | 49 tests: unit tests on synthetic fixtures + integration tests that cross-check results against an independent dataset |
 
 ### Reproduce
 
@@ -84,7 +90,7 @@ CI re-runs the full pipeline every week on fresh data.
 | World Bank, via [datasets/population](https://github.com/datasets/population) & [datasets/gdp](https://github.com/datasets/gdp) | Population, GDP in current US$ | CC BY 4.0 |
 | [Our World in Data](https://github.com/owid/co2-data) | Population and PPP GDP, used only to fill World Bank gaps | CC BY 4.0 |
 | [mledoze/countries](https://github.com/mledoze/countries) | ISO codes, names, land area, coordinates | ODbL |
-| [dcaribou/transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets) | Players (citizenship), 1.9M appearances 2012–2026, market valuations. Snapshot of July 2026: upstream updates are paused, so the 2026/27 season is not included | CC0 |
+| [dcaribou/transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets) | Players (citizenship, place of birth), 1.9M appearances 2012–2026, market valuations, national-team coaches at 742 tournament games since 2006, lineups. Snapshot of July 2026: upstream updates are paused, so the 2026/27 season is not included | CC0 |
 | [jfjelstul/worldcup](https://github.com/jfjelstul/worldcup) | World Cup standings, used **only as an independent test oracle** | CC BY-SA 4.0 |
 
 **Universe:** the 211 teams that entered FIFA World Cup qualifying between 2000 and 2026. 206 have complete
@@ -95,6 +101,13 @@ every match since 1872 so that 21st-century values are fully warmed up. It uses 
 [World Football Elo](https://www.eloratings.net/about) formula: K = 60 World Cup, 50 continental finals, 40 qualifiers
 and Nations Leagues, 30 other tournaments, 20 friendlies; goal-difference multiplier; +100 home advantage.
 Elo beats the FIFA ranking here because FIFA's method changed in 2006 and 2018, which would break any time series.
+
+<img src="reports/figures/15_elo_calibration.png" width="420" align="right" alt="Elo calibration">
+
+**Does the engine work?** Across 17,614 competitive matches since 2000 the Elo expected score tracks actual results
+closely (calibration slope 0.92), and the higher-rated side wins 79% of decisive games. It is slightly
+over-confident about big favourites, as Elo systems usually are.
+<br clear="right">
 
 ---
 
@@ -236,10 +249,72 @@ The comparison with **Ukraine** is the sharpest: a similar population, a squad w
 because Ukraine converts at +26. The best converters are Estonia (+118), Finland (+75), Switzerland (+73) and
 Spain (+72); the weakest are Armenia (−83), Norway (−74) and Kosovo (−72), with Turkey (−62) the weakest large country.
 
-Caveats specific to this layer: market values are partly *caused* by national-team performance (World Cup exposure
-raises prices), which makes the mediation estimate an upper bound; Transfermarkt uses one primary citizenship per player,
+Caveats specific to this layer: market values could partly be *caused* by national-team performance (World Cup
+exposure raises prices); section 8 tests this and finds the effect runs mainly from talent to results; Transfermarkt uses one primary citizenship per player,
 so dual nationals count only once; valuations favour players in European leagues, which is why the Poland analysis
 uses a Europe-only benchmark rather than the global model.
+
+### 8. Talent drives results, not the other way round
+
+The obvious objection to section 7: maybe players are valuable *because* their national team is good
+(a World Cup run raises prices). A panel of 164 countries × 2013–2025 lets us check the direction.
+
+<img src="reports/figures/14_talent_drives_results.png" width="760" alt="Cross-lagged panel: talent to Elo vs Elo to talent">
+
+* **Within countries** (two-way fixed effects), a 10× rise in squad value goes with +82 Elo (p < 0.001).
+* **Cross-lagged models:** last year's squad value predicts this year's Elo (0.12 SD within countries), but last year's
+  Elo does **not** predict this year's squad value (0.007, p = 0.68). Without country fixed effects both directions are
+  positive, but talent → Elo is twice as strong.
+* **Long differences** (2012–14 vs 2023–25, 131 countries): countries whose squad value grew gained Elo (+115 per 10×, p < 0.001).
+* **GDP changes do not matter in the short run** (fixed effects p = 0.78, long differences p = 0.48). Wealth works
+  slowly, by building the talent base, not year to year.
+
+Poland fits the pattern: from 2012–14 to 2023–25 its squad value rose 1.7× and its Elo by +58.
+
+### 9. Coaches: fired after bad tournaments, but stability does not pay
+
+Transfermarkt records the coach at every World Cup, Euro and recent continental tournament (376 team-tournaments
+since 2006). Performance is measured as points won minus Elo-expected points.
+
+<img src="reports/figures/12_coaches.png" width="900" alt="Coach replacement rates and new-coach performance">
+
+* **Bad tournaments get coaches fired.** After the worst third of tournaments (relative to Elo) the coach is gone by the
+  next one 78% of the time, after the best third 52% (logit p = 0.003).
+* **Stability is not rewarded.** Teams with a new coach score **+0.05 points per game** more relative to Elo than teams
+  keeping their coach (95% CI 0.02–0.08, p = 0.003), even controlling for the previous tournament. This is not
+  regression to the mean: over/under-performance does not carry over between tournaments (r = −0.05). A plausible
+  explanation is that a coach who stays tends to keep an ageing squad that Elo, built on past results, still overrates.
+* **Tournament over-performance is not a team trait.** Splitting each team's tournaments into alternating halves gives
+  r = 0.04 (34 teams with ≥ 5 tournaments). "Big-tournament teams" and "chokers" are mostly noise.
+
+**Poland** had the highest coaching turnover of all 24 countries with six or more tournaments: **7 coaches at 8
+tournaments** (France: 3 at 11, Germany: 4 at 11). It finished below Elo expectation at 6 of 8 tournaments, a total
+of −1.7 points over 27 games. That is unlucky but **statistically unremarkable (z = −0.86, p = 0.39)**. So the data
+do not support "Poland chokes at tournaments" or "Poland needs more coaching stability". Its real gap is the long-run
+conversion in section 7, which is measured over hundreds of matches, not 27.
+
+**Selection (a null result).** Lineups for Copa América 2024, the Asian Cup 2024, AFCON 2025 and the 2026 World Cup
+group stage (111 team-tournaments) show that coaches field a starting XI worth a median **68%** of the best possible XI
+(1 goalkeeper + 10 outfield players by market value, among players valued in the previous 12 months). Teams that pick
+closer to "the most expensive XI" do **not** beat their Elo more often (p = 0.41). Market value is a good guide to a
+country's talent pool, not to the coach's best line-up.
+
+### 10. Diaspora: who imports talent, who loses it
+
+Transfermarkt records each player's place of birth. Players born in the USSR, Yugoslavia or Czechoslovakia count as
+home-born for the successor states; players born in French overseas regions as home-born for France.
+
+<img src="reports/figures/13_diaspora.png" width="760" alt="Share of squad value born abroad and exported">
+
+* **Importers:** Morocco (84% of best-26 value born abroad: mainly France, the Netherlands and Spain) and Algeria (79%, mainly France);
+  Scotland (38%), Ireland (36%) and Wales (34%), mainly England; Croatia (25%), Switzerland (19%), Portugal (18%).
+* **Exporters:** Switzerland (27% of its home-born top talent plays for other countries), France (22%), Morocco (19%).
+* **Smaller and poorer countries rely more on diaspora** (both p < 0.01). Countries relying on it more have *less*
+  talent than their size and wealth predict (p = 0.046): diaspora fills gaps rather than creating giants.
+* **Poland is a closed system:** 6% of its talent was born abroad and 4% of its home-born talent plays for others
+  (the best known being Lukas Podolski). Almost all Polish talent is developed at home.
+
+Caveat: Transfermarkt stores one primary citizenship per player, so dual nationals appear only under that one.
 
 ---
 
@@ -258,14 +333,15 @@ uses a Europe-only benchmark rather than the global model.
 
 - [x] Player export and squad value per country (Transfermarkt talent layer)
 - [ ] Monte Carlo simulation of the 2030 World Cup from Elo, back-tested on 2014–2026
-- [ ] Naturalisation and diaspora: where national-team players were born (e.g. Morocco 2022)
+- [x] Diaspora, coaches, selection and a causal-direction panel (deep dive)
+- [ ] Age structure (young-male population) and football-popularity proxies as controls
 - [ ] Football popularity proxy (e.g. registered players, search interest) as a control
 - [ ] Hierarchical model with confederation random effects
 
 ## Repository layout
 
 ```
-├── src/footsize/          Python package (pipeline, Elo, entity resolution, analysis, plots, dashboard)
+├── src/footsize/          Python package (pipeline, Elo, entities, analysis, talent, deep dive, plots, dashboard)
 ├── sql/                   DuckDB SQL: staging, tournaments, marts, talent
 ├── tests/                 unit tests on synthetic fixtures + integration tests on real data
 ├── data/processed/        small CSV extracts (the DuckDB file and raw data are rebuilt, not committed)
@@ -286,6 +362,12 @@ przewiduje model (+9 Elo, 92. miejsce na 163). Na tle Europy jest jednak gorzej,
 pokazują dlaczego: Polska „produkuje” dokładnie tyle talentu, ile powinna (−1% względem normy europejskiej), ale
 reprezentacja gra na poziomie kadry wartej 196 mln €, a nie 253 mln €, które realnie ma. Problemem nie są piłkarze,
 tylko przekładanie ich jakości na wyniki.
+
+Kolejne analizy pokazują, że to talent napędza wyniki, a nie odwrotnie: wzrost wartości kadry poprzedza wzrost Elo, a
+odwrotnej zależności nie ma. Polska miała najwięcej selekcjonerów spośród regularnych uczestników turniejów (7 na 8
+imprez), ale dane nie potwierdzają, że stabilność trenera pomaga. Słabe występy Polski na turniejach (6 z 8 poniżej
+oczekiwań) mieszczą się w granicach pecha (p = 0,39). Polski talent jest niemal w całości „domowy”: tylko 6% wartości
+kadry to piłkarze urodzeni za granicą.
 
 ---
 

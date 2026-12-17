@@ -363,3 +363,113 @@ def make_talent(out: dict) -> None:
     fig_talent_plateau(out["t"], out["regimes"])
     fig_europe_value_vs_elo(out["europe"], out["results"]["europe"])
     fig_talent_conversion_map(out["europe"])
+
+
+# ---------------------------------------------------------------------- deep dive
+def fig_coaches(res: dict) -> None:
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.4), gridspec_kw={"width_ratios": [1, 1]})
+    ax = axes[0]
+    t = pd.DataFrame(res["change_rate_by_tercile"])
+    ax.bar(range(len(t)), t["mean"] * 100, color=[RED, MUTED, BLUE], width=0.6)
+    for i, v in enumerate(t["mean"]):
+        ax.text(i, v * 100 + 2, f"{v:.0%}", ha="center", fontsize=9.5)
+    ax.set_xticks(range(len(t)), ["Worst third", "Middle", "Best third"])
+    ax.set_ylim(0, 100)
+    ax.set_ylabel("Coach replaced before next tournament (%)")
+    ax.set_xlabel("Tournament result vs Elo expectation")
+    ax.grid(axis="x", visible=False)
+    ax.set_title("Bad tournaments get coaches fired")
+    _subtitle(ax, f"{res['n_team_tournaments']} team-tournaments since 2006")
+
+    ax = axes[1]
+    b = pd.DataFrame(res["by_new_coach"]).sort_values("new_coach")
+    for i, (_, r) in enumerate(b.iterrows()):
+        ax.errorbar(i, r["mean"], yerr=1.96 * r["sem"], fmt="o", color=BLUE if r.new_coach else ORANGE,
+                    markersize=8, capsize=0, elinewidth=2.2)
+        ax.text(i + 0.08, r["mean"], f"{r['mean']:+.3f}", va="center", fontsize=9)
+    ax.axhline(0, color=INK_2, lw=1)
+    ax.set_xticks([0, 1], ["Same coach\nas last time", "New coach"])
+    ax.set_xlim(-0.5, 1.6)
+    ax.set_ylabel("Points per game vs Elo expectation (95% CI)")
+    ax.grid(axis="x", visible=False)
+    ax.set_title("…but stability doesn't help")
+    _subtitle(ax, f"New-coach effect {res['new_coach_effect']:+.3f} (p = {res['new_coach_p']:.3f}), "
+                  f"controlling for the previous tournament")
+    fig.tight_layout(w_pad=6)
+    _source(fig, "Data: coaches from Transfermarkt; results from martj42/international_results · Elo computed in this repo")
+    fig.savefig(FIGURES / "12_coaches.png")
+    plt.close(fig)
+
+
+def fig_diaspora(d: pd.DataFrame) -> None:
+    show = ["Morocco", "Algeria", "Scotland", "Republic of Ireland", "Wales", "Croatia", "Switzerland",
+            "Portugal", "Serbia", "Ukraine", "Spain", "France", "England", "Poland", "Germany", "Brazil"]
+    s = d[d.team.isin(show)].set_index("team").loc[[t for t in show if t in set(d.team)]].iloc[::-1]
+    fig, ax = plt.subplots(figsize=(9, 6.2))
+    y = np.arange(len(s))
+    ax.hlines(y, 0, s.born_abroad_share * 100, color=BLUE, lw=2, alpha=0.35)
+    ax.scatter(s.born_abroad_share * 100, y, s=60, color=BLUE, zorder=3, edgecolor="white", linewidth=1.5,
+               label="Imported: share of best-26 value born abroad")
+    ax.scatter(s.exported_share * 100, y, s=60, color="white", edgecolor=ORANGE, linewidth=2, zorder=3,
+               label="Exported: share of home-born best-26 value playing for others")
+    ax.set_yticks(y, s.index)
+    for lbl in ax.get_yticklabels():
+        if lbl.get_text() == "Poland":
+            lbl.set_fontweight("bold"); lbl.set_color(INK)
+    ax.set_xlim(-2, 100)
+    ax.grid(axis="y", visible=False)
+    ax.legend(loc="lower right", fontsize=8.5)
+    ax.set_xlabel("% of squad value, average 2012–2025")
+    ax.set_title("Diaspora: who imports talent, who loses it")
+    _subtitle(ax, "Poland is a closed system: ~6% of its talent was born abroad, ~4% of its home-born talent plays for others")
+    _source(fig, "Data: Transfermarkt (citizenship, place of birth, valuations); USSR/Yugoslavia/ČSSR births count as home-born")
+    fig.savefig(FIGURES / "13_diaspora.png")
+    plt.close(fig)
+
+
+def fig_panel(cross: pd.DataFrame, res: dict) -> None:
+    fig, ax = plt.subplots(figsize=(8.5, 4.2))
+    specs = ["pooled", "country FE"]
+    for di, (direction, color) in enumerate((("talent → Elo", BLUE), ("Elo → talent", ORANGE))):
+        for si, spec in enumerate(specs):
+            r = cross[(cross.spec == spec) & (cross.direction == direction)].iloc[0]
+            yy = si + (0.15 if di == 0 else -0.15)
+            ax.hlines(yy, r.ci_low, r.ci_high, color=color, lw=2.2, alpha=0.6)
+            ax.scatter(r.coef, yy, s=65, color=color, zorder=3, edgecolor="white", linewidth=1.5)
+            ax.text(r.ci_high + 0.004, yy, f"{direction}: {r.coef:.3f}" + ("" if r.p < 0.05 else " (n.s.)"),
+                    va="center", fontsize=9)
+    ax.set_yticks([0, 1], ["Pooled", "Within country\n(country fixed effects)"])
+    ax.axvline(0, color=INK_2, lw=1)
+    ax.set_xlim(-0.04, 0.24)
+    ax.set_ylim(-0.6, 1.6)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("Effect of last year's predictor on this year's outcome (in SDs, 95% CI)")
+    ax.set_title("Talent drives results, not the other way round")
+    _subtitle(ax, f"Cross-lagged panel, {res['n_teams']} countries × 2013–2025. "
+                  "Year-to-year GDP changes have no effect on Elo.")
+    _source(fig, "Data: Transfermarkt valuations, World Bank · Elo computed in this repo")
+    fig.savefig(FIGURES / "14_talent_drives_results.png")
+    plt.close(fig)
+
+
+def fig_calibration(cal: pd.DataFrame, res: dict) -> None:
+    fig, ax = plt.subplots(figsize=(5.6, 5.2))
+    ax.plot([0, 1], [0, 1], color=MUTED, lw=1.2, ls=(0, (4, 3)))
+    ax.plot(cal.expected, cal.actual, color=BLUE, lw=2, marker="o", markersize=7, markeredgecolor="white")
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.set_xlabel("Elo expected score (home side)")
+    ax.set_ylabel("Actual score (W = 1, D = 0.5)")
+    ax.set_title("The Elo engine is well calibrated")
+    _subtitle(ax, f"{res['n']:,} competitive games since 2000 · "
+                  f"favourite wins {res['favourite_wins_share']:.0%} of decisive ones")
+    _source(fig, "Data: martj42/international_results · Elo computed in this repo")
+    fig.savefig(FIGURES / "15_elo_calibration.png")
+    plt.close(fig)
+
+
+def make_deepdive(out: dict) -> None:
+    fig_coaches(out["results"]["coaches"])
+    fig_diaspora(out["diaspora"])
+    fig_panel(out["cross"], out["results"]["panel"])
+    fig_calibration(out["calibration"], out["results"]["elo_calibration"])

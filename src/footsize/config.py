@@ -19,6 +19,7 @@ WAREHOUSE = DATA_PROCESSED / "warehouse.duckdb"
 TRANSFERMARKT = DATA_RAW / "transfermarkt"
 TRANSFERMARKT_URL = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/transfermarkt-datasets.zip"
 TRANSFERMARKT_FILES = ("players.csv", "appearances.csv", "games.csv", "player_valuations.csv")
+TRANSFERMARKT_OPTIONAL = ("game_lineups.csv",)  # only for the selection analysis
 
 # Analysis window: the 21st century. END_YEAR is inclusive; the last
 # season is partial and handled by averaging per year.

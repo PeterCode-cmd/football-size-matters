@@ -11,7 +11,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .config import DATA_RAW, SOURCES, TRANSFERMARKT, TRANSFERMARKT_FILES, TRANSFERMARKT_URL
+from .config import DATA_RAW, SOURCES, TRANSFERMARKT, TRANSFERMARKT_FILES, TRANSFERMARKT_OPTIONAL, TRANSFERMARKT_URL
 
 log = logging.getLogger(__name__)
 MANIFEST = DATA_RAW / "MANIFEST.json"
@@ -75,9 +75,12 @@ def download_transfermarkt(force: bool = False, url: str = TRANSFERMARKT_URL) ->
             out.write(chunk)
     with zipfile.ZipFile(archive) as zf:
         by_name = {Path(n).name: n for n in zf.namelist()}
-        for f in TRANSFERMARKT_FILES:
+        for f in TRANSFERMARKT_FILES + TRANSFERMARKT_OPTIONAL:
             member = by_name.get(f) or by_name.get(f + ".gz")
             if member is None:
+                if f in TRANSFERMARKT_OPTIONAL:
+                    log.warning("optional %s not in archive", f)
+                    continue
                 raise FileNotFoundError(f"{f} not found in Transfermarkt archive")
             with zf.open(member) as src, open(TRANSFERMARKT / f, "wb") as dst:
                 data = src.read()

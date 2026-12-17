@@ -26,7 +26,7 @@ def main(argv: list[str] | None = None) -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s  %(message)s", datefmt="%H:%M:%S")
     warnings.filterwarnings("ignore", category=FutureWarning)
 
-    from . import analysis, dashboard, ingest, pipeline, plots, talent
+    from . import analysis, dashboard, deepdive, ingest, pipeline, plots, talent
 
     if args.step in ("download", "all"):
         ingest.download_all(force=args.force)
@@ -42,6 +42,9 @@ def main(argv: list[str] | None = None) -> None:
         tal = talent.run()
         if tal:
             plots.make_talent(tal)
+            deep = deepdive.run()
+            if deep:
+                plots.make_deepdive(deep)
         dashboard.build(args.repo)
 
 

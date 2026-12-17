@@ -70,3 +70,17 @@ def test_talent_layer_is_plausible(con):
     assert set(top) == {"Spain", "France", "Italy", "Germany", "England"}   # host nations lead raw counts
     assert t.loc["Poland", "top5_players"] > 10
     assert t.best26_value_eur.loc[["Brazil", "France", "England"]].min() > 5e8
+
+
+def test_deepdive_results_are_sane():
+    from footsize.config import REPORTS
+    path = REPORTS / "results_deepdive.json"
+    if not path.exists():
+        pytest.skip("deep-dive not run")
+    import json
+    r = json.loads(path.read_text())
+    assert 0.8 < r["elo_calibration"]["slope"] < 1.1
+    assert r["coaches"]["n_team_tournaments"] > 300
+    directions = {(x["spec"], x["direction"]) for x in r["panel"]["cross_lagged"]}
+    assert ("country FE", "talent → Elo") in directions
+    assert r["diaspora"]["countries"]["Brazil"]["born_abroad"] < 0.05
