@@ -33,7 +33,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   h2{font-size:20px;margin:48px 0 4px}
   p.lead{font-size:17px;color:var(--ink-2);max-width:760px;margin:0 0 28px}
   .sub{color:var(--ink-2);font-size:14px;margin:0 0 14px}
-  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
   .tile{background:var(--surface-2);border-radius:10px;padding:16px 18px}
   .tile .n{font-size:34px;font-weight:700;letter-spacing:-.02em}
   .tile .l{font-size:13.5px;color:var(--ink-2);margin-top:4px;line-height:1.35}
@@ -63,6 +63,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div class="tile"><div class="n">__BIG_COEF__</div><div class="l">Elo for a 10× bigger population <b>above 10M</b>: statistically zero</div></div>
     <div class="tile"><div class="n">__WC_MIN__M</div><div class="l">smallest World Cup winner since 2002 (__WC_MIN_TEAM__); Croatia (4M) reached a final</div></div>
     <div class="tile"><div class="n">#__POL_RANK__</div><div class="l">Poland in the over-performance ranking (__POL_OVER__ Elo vs expectation, of __RANKED__ countries ≥1M)</div></div>
+    __TALENT_TILE__
   </div>
 
   <h2>Size vs strength</h2>
@@ -162,6 +163,16 @@ new MutationObserver(redraw).observe(document.documentElement, {attributes:true,
 """
 
 
+def _talent_tile() -> str:
+    path = REPORTS / "results_talent.json"
+    if not path.exists():
+        return ""
+    p = json.loads(path.read_text())["poland"]
+    return (f'<div class="tile"><div class="n">€{p["plays_like_value_eur"]/1e6:.0f}M</div><div class="l">'
+            f'Poland&rsquo;s squad is worth €{p["best26_value_eur"]/1e6:.0f}M, but since 2012 it has played like a '
+            f'€{p["plays_like_value_eur"]/1e6:.0f}M squad would in Europe</div></div>')
+
+
 def build(repo: str = "YOUR-USERNAME/football-size-matters") -> None:
     DOCS.mkdir(exist_ok=True)
     res = json.loads((REPORTS / "results.json").read_text())
@@ -187,6 +198,7 @@ def build(repo: str = "YOUR-USERNAME/football-size-matters") -> None:
             .replace("__POL_RANK__", str(res["poland"]["rank"]))
             .replace("__POL_OVER__", f"{res['poland']['overperformance']:+.0f}")
             .replace("__RANKED__", str(res["poland"]["ranked_of"]))
+            .replace("__TALENT_TILE__", _talent_tile())
             .replace("__REPO__", repo)
             .replace("__COUNTRIES__", json.dumps(countries, separators=(",", ":")))
             .replace("__HISTORY__", json.dumps(history, separators=(",", ":"))))

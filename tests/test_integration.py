@@ -59,3 +59,14 @@ def test_elo_top_is_sane(con):
     top = con.sql("SELECT team FROM fct_team_year WHERE year = (SELECT max(year) FROM fct_team_year) "
                   "ORDER BY elo DESC LIMIT 12").df().team.tolist()
     assert {"Spain", "Argentina", "France"} <= set(top)
+
+
+def test_talent_layer_is_plausible(con):
+    tables = {r[0] for r in con.execute("SHOW TABLES").fetchall()}
+    if "mart_talent" not in tables:
+        pytest.skip("talent layer not built")
+    t = con.table("mart_talent").df().set_index("team")
+    top = t.top5_fte.sort_values(ascending=False).head(5).index
+    assert set(top) == {"Spain", "France", "Italy", "Germany", "England"}   # host nations lead raw counts
+    assert t.loc["Poland", "top5_players"] > 10
+    assert t.best26_value_eur.loc[["Brazil", "France", "England"]].min() > 5e8

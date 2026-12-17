@@ -4,7 +4,7 @@ install:
 	pip install -e ".[dev]"
 
 all:        ## full pipeline: download -> warehouse -> analysis -> figures -> dashboard
-	python -m footsize all
+	python -m footsize all --transfermarkt
 
 data:
 	python -m footsize download

@@ -1,0 +1,81 @@
+{
+  "n": 206,
+  "regimes": [
+    {
+      "regime": "big",
+      "n": 87,
+      "variable": "log_pop",
+      "elasticity": -0.047,
+      "ci_low": -0.437,
+      "ci_high": 0.342,
+      "p": 0.811
+    },
+    {
+      "regime": "big",
+      "n": 87,
+      "variable": "log_gdp_pc",
+      "elasticity": 1.013,
+      "ci_low": 0.72,
+      "ci_high": 1.306,
+      "p": 0.0
+    },
+    {
+      "regime": "small",
+      "n": 119,
+      "variable": "log_pop",
+      "elasticity": 0.947,
+      "ci_low": 0.727,
+      "ci_high": 1.168,
+      "p": 0.0
+    },
+    {
+      "regime": "small",
+      "n": 119,
+      "variable": "log_gdp_pc",
+      "elasticity": 0.575,
+      "ci_low": 0.267,
+      "ci_high": 0.884,
+      "p": 0.0
+    }
+  ],
+  "mediation": {
+    "share_pop": 0.6777006977947639,
+    "share_pop_ci": [
+      0.5648594298186349,
+      0.8101800654235599
+    ],
+    "share_gdp_pc": 0.6432962268908855,
+    "share_gdp_pc_ci": [
+      0.5108496070247369,
+      0.8128121287367567
+    ],
+    "pop_effect_total": 187.61322879853248,
+    "pop_effect_direct": 60.46761272623833,
+    "r2_value_only": 0.7091394300773451,
+    "r2_size_wealth": 0.40730971509589764,
+    "r2_all": 0.7379010467642826
+  },
+  "europe": {
+    "n": 46,
+    "r2_production": 0.5482097582590264,
+    "r2_conversion": 0.9426711785139668,
+    "elo_per_10x_value": 323.52152842498964
+  },
+  "poland": {
+    "best26_value_eur": 253300000.0,
+    "value_expected": 255628437.31447753,
+    "talent_vs_expected": -0.009108678748495636,
+    "talent_rank": 25,
+    "conversion": -35.971516699569065,
+    "conversion_rank": 32,
+    "plays_like_value_eur": 196086544.15245312,
+    "elo": 1801.67,
+    "top5_players_per_season": 26.1429,
+    "ranked_of": 46
+  },
+  "ukraine": {
+    "best26_value_eur": 209364000.0,
+    "conversion": 26.24444901069296,
+    "elo": 1837.12
+  }
+}

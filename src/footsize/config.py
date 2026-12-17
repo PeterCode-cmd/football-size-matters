@@ -14,6 +14,12 @@ FIGURES = REPORTS / "figures"
 DOCS = ROOT / "docs"
 WAREHOUSE = DATA_PROCESSED / "warehouse.duckdb"
 
+# Optional Transfermarkt layer (dcaribou/transfermarkt-datasets). Downloaded as
+# one zip; only these tables are kept.
+TRANSFERMARKT = DATA_RAW / "transfermarkt"
+TRANSFERMARKT_URL = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/transfermarkt-datasets.zip"
+TRANSFERMARKT_FILES = ("players.csv", "appearances.csv", "games.csv", "player_valuations.csv")
+
 # Analysis window: the 21st century. END_YEAR is inclusive; the last
 # season is partial and handled by averaging per year.
 START_YEAR = 2000

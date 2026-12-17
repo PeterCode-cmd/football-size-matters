@@ -18,16 +18,20 @@ def main(argv: list[str] | None = None) -> None:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("step", choices=["download", "build", "analyze", "all"])
     parser.add_argument("--force", action="store_true", help="re-download raw data")
+    parser.add_argument("--transfermarkt", action="store_true",
+                        help="also download the Transfermarkt bundle for the talent layer (large)")
     parser.add_argument("--repo", default="YOUR-USERNAME/football-size-matters",
                         help="GitHub owner/repo shown in the dashboard footer")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s  %(message)s", datefmt="%H:%M:%S")
     warnings.filterwarnings("ignore", category=FutureWarning)
 
-    from . import analysis, dashboard, ingest, pipeline, plots
+    from . import analysis, dashboard, ingest, pipeline, plots, talent
 
     if args.step in ("download", "all"):
         ingest.download_all(force=args.force)
+        if args.transfermarkt:
+            ingest.download_transfermarkt(force=args.force)
     if args.step in ("build", "all"):
         con = pipeline.build()
         pipeline.export(con)
@@ -35,6 +39,9 @@ def main(argv: list[str] | None = None) -> None:
     if args.step in ("analyze", "all"):
         out = analysis.run()
         plots.make_all(out)
+        tal = talent.run()
+        if tal:
+            plots.make_talent(tal)
         dashboard.build(args.repo)
 
 

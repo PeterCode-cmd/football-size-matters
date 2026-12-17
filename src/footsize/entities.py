@@ -41,6 +41,12 @@ TEAM_OVERRIDES: dict[str, str] = {
     "North Korea": "PRK",
     "United States": "USA",
     "Macau": "MAC",
+    # Transfermarkt spellings of citizenship
+    "Korea, South": "KOR",
+    "Korea, North": "PRK",
+    "The Gambia": "GMB",
+    "Neukaledonien": "NCL",
+    "St. Kitts & Nevis": "KNA",
 }
 
 # UK home nations: mid-2022 population (ONS) and land area (km2).

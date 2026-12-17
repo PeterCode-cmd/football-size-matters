@@ -255,3 +255,111 @@ def make_all(out: dict) -> None:
     fig_over_time(out["time"])
     fig_trophies(out["troph"]["by_quintile"], out["troph"]["world_cup_finals"])
     fig_men_women(out["mw"])
+
+
+# --------------------------------------------------------------------- talent layer
+def _eur(v: float) -> str:
+    return f"€{v/1e9:.1f}B" if v >= 1e9 else f"€{v/1e6:.0f}M"
+
+
+def fig_talent_plateau(t: pd.DataFrame, reg: pd.DataFrame) -> None:
+    fig, ax = plt.subplots(figsize=(9, 5.6))
+    d = t[t.best26_value_eur >= 1e6]
+    ax.scatter(d.population, d.best26_value_eur, s=26, color=BLUE, alpha=0.55, edgecolor="white", linewidth=0.8, zorder=3)
+    sm = lowess(np.log10(d.best26_value_eur), np.log10(d.population), frac=0.45)
+    ax.plot(10 ** sm[:, 0], 10 ** sm[:, 1], color=INK, lw=2, zorder=4)
+    ax.axvline(BIG_COUNTRY, color=INK_2, lw=1, ls=(0, (4, 3)), zorder=2)
+    labels = {"Brazil": (5, 4), "Spain": (5, 4), "Portugal": (6, 4), "Croatia": (-46, 4), "Uruguay": (-50, -10),
+              "Serbia": (5, -10), "Iceland": (5, 4), "Poland": (5, -12), "China": (-34, 6), "India": (5, 4),
+              "United States": (5, -10), "Ukraine": (5, 4)}
+    for _, r in d[d.team.isin(labels)].iterrows():
+        dx, dy = labels[r.team]
+        ax.annotate(r.team, (r.population, r.best26_value_eur), xytext=(-6 if dx < 0 else dx, dy),
+                    textcoords="offset points", ha="right" if dx < 0 else "left", va="center",
+                    fontsize=8.5, color=INK, weight="bold" if r.team == "Poland" else "normal")
+    _pop_axis(ax)
+    ax.set_yscale("log")
+    ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: _eur(v)))
+    ax.set_xlabel("Population (log scale)")
+    ax.set_ylabel("Market value of best 26 players, avg 2012–2025 (log)")
+    e = reg.set_index(["regime", "variable"]).elasticity
+    ax.set_title("The plateau is in player production")
+    _subtitle(ax, f"Holding wealth fixed: below 10M, squad value grows ~1:1 with population (elasticity "
+                  f"{e[('small', 'log_pop')]:.2f}); above 10M it doesn't ({e[('big', 'log_pop')]:+.2f}), "
+                  f"wealth does ({e[('big', 'log_gdp_pc')]:.2f}).")
+    _source(fig, "Data: Transfermarkt via dcaribou/transfermarkt-datasets, World Bank · countries with ≥ €1M squad value")
+    fig.savefig(FIGURES / "09_talent_plateau.png")
+    plt.close(fig)
+
+
+def fig_europe_value_vs_elo(eu: pd.DataFrame, meta: dict) -> None:
+    fig, ax = plt.subplots(figsize=(9, 5.8))
+    ax.scatter(eu.best26_value_eur, eu.elo_2012_2026, s=34, color=BLUE, alpha=0.7, edgecolor="white", linewidth=0.8, zorder=3)
+    xs = np.linspace(np.log10(eu.best26_value_eur.min()), np.log10(eu.best26_value_eur.max()), 50)
+    b = meta["elo_per_10x_value"]
+    a = (eu.elo_2012_2026 - b * np.log10(eu.best26_value_eur)).mean()
+    ax.plot(10 ** xs, a + b * xs, color=INK, lw=1.6, zorder=2)
+    pol = eu[eu.team == "Poland"].iloc[0]
+    ax.scatter(pol.best26_value_eur, pol.elo_2012_2026, s=70, color=INK, zorder=5, edgecolor="white", linewidth=1.5)
+    ax.annotate("", xy=(pol.best26_value_eur, pol.elo_from_squad), xytext=(pol.best26_value_eur, pol.elo_2012_2026),
+                arrowprops=dict(arrowstyle="-", color=INK, lw=1.2, ls=(0, (2, 2))))
+    ax.annotate(f"Poland: {_eur(pol.best26_value_eur)} squad,\nplays like {_eur(pol.plays_like_value_eur)}",
+                (pol.best26_value_eur, pol.elo_2012_2026), xytext=(14, -34), textcoords="offset points",
+                fontsize=9, weight="bold", color=INK)
+    labels = {"Spain": (-1, 0), "France": (7, 0), "Portugal": (-1, 0), "Croatia": (7, 0), "Switzerland": (-1, 0),
+              "Ukraine": (-1, 4), "Serbia": (7, 0), "Hungary": (-1, 0), "Kazakhstan": (7, 0), "Turkey": (7, -8)}
+    for _, r in eu[eu.team.isin(labels)].iterrows():
+        dx, dy = labels[r.team]
+        ax.annotate(r.team, (r.best26_value_eur, r.elo_2012_2026), xytext=(-6 if dx < 0 else dx, dy),
+                    textcoords="offset points", ha="right" if dx < 0 else "left", va="center", fontsize=8.5, color=INK)
+    ax.set_xscale("log")
+    ax.xaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: _eur(v)))
+    ax.set_xlabel("Market value of best 26 players, avg 2012–2025 (log)")
+    ax.set_ylabel("Mean Elo 2012–2026")
+    ax.set_title(f"In Europe, squad value explains {meta['r2_conversion']:.0%} of national-team strength")
+    _subtitle(ax, f"UEFA countries with ≥ 1M people (n = {meta['n']}). Every 10× in squad value ≈ +{b:.0f} Elo.")
+    _source(fig, "Data: Transfermarkt via dcaribou/transfermarkt-datasets · Elo computed in this repo")
+    fig.savefig(FIGURES / "10_europe_value_vs_elo.png")
+    plt.close(fig)
+
+
+def fig_talent_conversion_map(eu: pd.DataFrame) -> None:
+    fig, ax = plt.subplots(figsize=(9, 6.4))
+    x = np.log10(1 + eu.talent_vs_expected)
+    ax.axvline(0, color=INK_2, lw=1)
+    ax.axhline(0, color=INK_2, lw=1)
+    ax.scatter(x, eu.conversion, s=np.clip(np.sqrt(eu.population) / 60, 14, 140), color=BLUE, alpha=0.55,
+               edgecolor="white", linewidth=0.8, zorder=3)
+    pol = eu.team == "Poland"
+    ax.scatter(x[pol], eu.conversion[pol], s=110, color=INK, zorder=5, edgecolor="white", linewidth=1.5)
+    show = eu[(eu.population >= 8e6) | eu.team.isin(["Croatia", "Serbia", "Switzerland", "Denmark", "Norway",
+                                                     "Scotland", "Wales", "Iceland", "Montenegro"])]
+    nudge = {"Russia": (6, -10), "Germany": (6, 4), "France": (6, -13), "Italy": (6, -10), "England": (6, -10),
+             "Sweden": (6, -10), "Greece": (-44, -12), "Czech Republic": (6, -4), "Austria": (6, -10),
+             "Ukraine": (6, 9), "Belgium": (6, 4), "Netherlands": (6, 4), "Wales": (6, -10)}
+    for _, r in show.iterrows():
+        ax.annotate(r.team, (np.log10(1 + r.talent_vs_expected), r.conversion),
+                    xytext=nudge.get(r.team, (6, 2)), textcoords="offset points", fontsize=8.3,
+                    color=INK, weight="bold" if r.team == "Poland" else "normal")
+    ticks = [-0.75, -0.5, 0, 1, 2, 4]
+    ax.set_xticks([np.log10(1 + v) for v in ticks], [f"{v:+.0%}" if v else "as expected" for v in ticks])
+    lim = max(abs(eu.conversion).max(), 1) * 1.15
+    ax.set_ylim(-lim, lim)
+    kw = dict(fontsize=8.5, color=INK_2, style="italic")
+    ax.text(0.99, 0.98, "more talent, used well", transform=ax.transAxes, ha="right", va="top", **kw)
+    ax.text(0.01, 0.98, "less talent, used well", transform=ax.transAxes, ha="left", va="top", **kw)
+    ax.text(0.99, 0.02, "more talent, under-used", transform=ax.transAxes, ha="right", va="bottom", **kw)
+    ax.text(0.01, 0.02, "less talent, under-used", transform=ax.transAxes, ha="left", va="bottom", **kw)
+    ax.set_xlabel("Talent production: squad value vs what population & wealth predict (European model)")
+    ax.set_ylabel("Conversion: Elo above / below what squad value predicts")
+    ax.set_title("Poland's gap is conversion, not talent")
+    _subtitle(ax, "UEFA countries with ≥ 1M people, 2012–2026. Dot size ∝ population. Labels: ≥ 8M people and selected others.")
+    _source(fig, "Data: Transfermarkt via dcaribou/transfermarkt-datasets, World Bank · Elo computed in this repo")
+    fig.savefig(FIGURES / "11_talent_vs_conversion.png")
+    plt.close(fig)
+
+
+def make_talent(out: dict) -> None:
+    fig_talent_plateau(out["t"], out["regimes"])
+    fig_europe_value_vs_elo(out["europe"], out["results"]["europe"])
+    fig_talent_conversion_map(out["europe"])

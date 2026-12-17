@@ -19,6 +19,6 @@ jobs:
       - run: ruff check src tests
       - run: pytest -q -m "not integration"
       - name: Full pipeline on fresh data
-        run: python -m footsize all --repo ${{ github.repository }}
+        run: python -m footsize all --transfermarkt --repo ${{ github.repository }}
       - name: Integration tests (run against the built warehouse)
         run: pytest -q -m integration
