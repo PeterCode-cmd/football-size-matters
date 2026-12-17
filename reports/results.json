@@ -1,0 +1,419 @@
+{
+  "n_countries": 206,
+  "n_team_years": 5697,
+  "window": [
+    2000,
+    2026
+  ],
+  "correlations": [
+    {
+      "variable": "log_history",
+      "label": "Internationals played before 2000",
+      "rho": 0.705,
+      "ci_low": 0.62,
+      "ci_high": 0.773
+    },
+    {
+      "variable": "log_gdp",
+      "label": "Total GDP",
+      "rho": 0.655,
+      "ci_low": 0.552,
+      "ci_high": 0.74
+    },
+    {
+      "variable": "log_pop",
+      "label": "Population",
+      "rho": 0.481,
+      "ci_low": 0.349,
+      "ci_high": 0.598
+    },
+    {
+      "variable": "log_area",
+      "label": "Land area",
+      "rho": 0.419,
+      "ci_low": 0.301,
+      "ci_high": 0.532
+    },
+    {
+      "variable": "abs_lat",
+      "label": "Distance from equator",
+      "rho": 0.346,
+      "ci_low": 0.212,
+      "ci_high": 0.464
+    },
+    {
+      "variable": "log_gdp_pc",
+      "label": "GDP per capita",
+      "rho": 0.24,
+      "ci_low": 0.099,
+      "ci_high": 0.378
+    },
+    {
+      "variable": "log_density",
+      "label": "Population density",
+      "rho": -0.17,
+      "ci_low": -0.306,
+      "ci_high": -0.027
+    }
+  ],
+  "ols_ladder": [
+    {
+      "model": "1. population only",
+      "n": 206,
+      "r2": 0.2465,
+      "adj_r2": 0.2428,
+      "b_log_pop": 135.6874,
+      "p_log_pop": 0.0,
+      "b_log_gdp_pc": NaN,
+      "p_log_gdp_pc": NaN,
+      "b_abs_lat": NaN,
+      "p_abs_lat": NaN,
+      "b_log_history": NaN,
+      "p_log_history": NaN
+    },
+    {
+      "model": "2. + wealth",
+      "n": 206,
+      "r2": 0.4078,
+      "adj_r2": 0.402,
+      "b_log_pop": 173.4385,
+      "p_log_pop": 0.0,
+      "b_log_gdp_pc": 168.1737,
+      "p_log_gdp_pc": 0.0,
+      "b_abs_lat": NaN,
+      "p_abs_lat": NaN,
+      "b_log_history": NaN,
+      "p_log_history": NaN
+    },
+    {
+      "model": "3. + latitude",
+      "n": 206,
+      "r2": 0.4227,
+      "adj_r2": 0.4141,
+      "b_log_pop": 163.655,
+      "p_log_pop": 0.0,
+      "b_log_gdp_pc": 133.6611,
+      "p_log_gdp_pc": 0.0,
+      "b_abs_lat": 2.2396,
+      "p_abs_lat": 0.0251,
+      "b_log_history": NaN,
+      "p_log_history": NaN
+    },
+    {
+      "model": "4. + football history",
+      "n": 206,
+      "r2": 0.5296,
+      "adj_r2": 0.5203,
+      "b_log_pop": 87.6656,
+      "p_log_pop": 0.0001,
+      "b_log_gdp_pc": 51.0871,
+      "p_log_gdp_pc": 0.0764,
+      "b_abs_lat": 3.0697,
+      "p_abs_lat": 0.0017,
+      "b_log_history": 85.0045,
+      "p_log_history": 0.0
+    },
+    {
+      "model": "5. + confederation FE",
+      "n": 206,
+      "r2": 0.6698,
+      "adj_r2": 0.6547,
+      "b_log_pop": 136.7929,
+      "p_log_pop": 0.0,
+      "b_log_gdp_pc": 79.4521,
+      "p_log_gdp_pc": 0.0043,
+      "b_abs_lat": 3.3142,
+      "p_abs_lat": 0.0023,
+      "b_log_history": 55.0324,
+      "p_log_history": 0.0
+    }
+  ],
+  "regimes": [
+    {
+      "regime": "big",
+      "n": 87,
+      "variable": "log_pop",
+      "label": "Population (\u00d710)",
+      "coef": -15.734,
+      "ci_low": -115.702,
+      "ci_high": 84.233,
+      "p": 0.758,
+      "r2": 0.401
+    },
+    {
+      "regime": "big",
+      "n": 87,
+      "variable": "log_gdp_pc",
+      "label": "GDP per capita (\u00d710)",
+      "coef": 242.23,
+      "ci_low": 132.819,
+      "ci_high": 351.642,
+      "p": 0.0,
+      "r2": 0.401
+    },
+    {
+      "regime": "small",
+      "n": 119,
+      "variable": "log_pop",
+      "label": "Population (\u00d710)",
+      "coef": 195.664,
+      "ci_low": 146.793,
+      "ci_high": 244.535,
+      "p": 0.0,
+      "r2": 0.444
+    },
+    {
+      "regime": "small",
+      "n": 119,
+      "variable": "log_gdp_pc",
+      "label": "GDP per capita (\u00d710)",
+      "coef": 93.502,
+      "ci_low": 21.813,
+      "ci_high": 165.191,
+      "p": 0.011,
+      "r2": 0.444
+    }
+  ],
+  "n_small": 119,
+  "n_big": 87,
+  "r_pop_elo_small": 0.5755590778052937,
+  "r_pop_elo_big": 0.06617181726258403,
+  "breakpoint": {
+    "point_pop": 56234132.51903387,
+    "ci90_low_pop": 7038822.279364499,
+    "ci90_high_pop": 199526231.4968834,
+    "median_pop": 50118723.36272632
+  },
+  "random_forest": {
+    "cv_r2_mean": 0.5048608828214736,
+    "cv_r2_std": 0.056608600211678434,
+    "importance": {
+      "log_pop": 0.6199256402390282,
+      "log_area": 0.12877974848916654,
+      "log_density": 0.11749458810236352,
+      "log_gdp_pc": 0.6271138423589251,
+      "abs_lat": 0.07221425270040174
+    }
+  },
+  "overperformance_model_r2": 0.4683156500712585,
+  "top10": [
+    {
+      "team": "Brazil",
+      "population": 197012000.0,
+      "elo_mean": 2096.8,
+      "elo_expected": 1679.6,
+      "overperformance": 417.2
+    },
+    {
+      "team": "Uruguay",
+      "population": 3341000.0,
+      "elo_mean": 1923.4,
+      "elo_expected": 1575.3,
+      "overperformance": 348.1
+    },
+    {
+      "team": "Argentina",
+      "population": 42265700.0,
+      "elo_mean": 2060.8,
+      "elo_expected": 1725.8,
+      "overperformance": 335.1
+    },
+    {
+      "team": "Croatia",
+      "population": 4143030.0,
+      "elo_mean": 1907.2,
+      "elo_expected": 1612.6,
+      "overperformance": 294.5
+    },
+    {
+      "team": "Colombia",
+      "population": 46416500.0,
+      "elo_mean": 1924.3,
+      "elo_expected": 1642.5,
+      "overperformance": 281.8
+    },
+    {
+      "team": "Paraguay",
+      "population": 6040780.0,
+      "elo_mean": 1812.2,
+      "elo_expected": 1534.7,
+      "overperformance": 277.5
+    },
+    {
+      "team": "Senegal",
+      "population": 14128900.0,
+      "elo_mean": 1773.3,
+      "elo_expected": 1496.9,
+      "overperformance": 276.5
+    },
+    {
+      "team": "Portugal",
+      "population": 10472000.0,
+      "elo_mean": 1974.6,
+      "elo_expected": 1705.4,
+      "overperformance": 269.2
+    },
+    {
+      "team": "Spain",
+      "population": 45872800.0,
+      "elo_mean": 2070.9,
+      "elo_expected": 1807.9,
+      "overperformance": 263.0
+    },
+    {
+      "team": "Ecuador",
+      "population": 15735800.0,
+      "elo_mean": 1833.6,
+      "elo_expected": 1574.1,
+      "overperformance": 259.5
+    }
+  ],
+  "bottom5": [
+    {
+      "team": "Bangladesh",
+      "population": 156279000.0,
+      "elo_mean": 1148.0,
+      "elo_expected": 1585.8,
+      "overperformance": -437.7
+    },
+    {
+      "team": "Cambodia",
+      "population": 15193400.0,
+      "elo_mean": 1043.0,
+      "elo_expected": 1506.7,
+      "overperformance": -463.8
+    },
+    {
+      "team": "Pakistan",
+      "population": 208189000.0,
+      "elo_mean": 1091.9,
+      "elo_expected": 1577.4,
+      "overperformance": -485.6
+    },
+    {
+      "team": "Sri Lanka",
+      "population": 20979000.0,
+      "elo_mean": 1056.7,
+      "elo_expected": 1564.6,
+      "overperformance": -507.9
+    },
+    {
+      "team": "Taiwan",
+      "population": 23183900.0,
+      "elo_mean": 1139.6,
+      "elo_expected": 1749.8,
+      "overperformance": -610.3
+    }
+  ],
+  "poland": {
+    "elo_mean": 1779.03,
+    "elo_expected": 1770.02688927572,
+    "overperformance": 9.003110724280077,
+    "rank": 92,
+    "ranked_of": 163
+  },
+  "size_coef_std_start": 0.6237247405900006,
+  "size_coef_std_end": 0.6775614513736438,
+  "catch_up": {
+    "coef_log_pop": 44.32412812481314,
+    "p_log_pop": 5.159646062117034e-06,
+    "mean_change_big": 35.71657471264368,
+    "mean_change_small": -4.402305084745765
+  },
+  "trophies": {
+    "smallest_wc_winner_pop": 42265700.0,
+    "smallest_wc_finalist_pop": 4143030.0,
+    "smallest_wc_finalist": "Croatia",
+    "continental_titles": 57,
+    "continental_titles_under_10m": 7
+  },
+  "world_cup_finals": [
+    {
+      "edition_year": 2002,
+      "winner": "Brazil",
+      "winner_pop": 197012000.0,
+      "runner_up": "Germany",
+      "runner_up_pop": 82346000.0
+    },
+    {
+      "edition_year": 2006,
+      "winner": "Italy",
+      "winner_pop": 59048300.0,
+      "runner_up": "France",
+      "runner_up_pop": 65556000.0
+    },
+    {
+      "edition_year": 2010,
+      "winner": "Spain",
+      "winner_pop": 45872800.0,
+      "runner_up": "Netherlands",
+      "runner_up_pop": 16917900.0
+    },
+    {
+      "edition_year": 2014,
+      "winner": "Germany",
+      "winner_pop": 82346000.0,
+      "runner_up": "Argentina",
+      "runner_up_pop": 42265700.0
+    },
+    {
+      "edition_year": 2018,
+      "winner": "France",
+      "winner_pop": 65556000.0,
+      "runner_up": "Croatia",
+      "runner_up_pop": 4143030.0
+    },
+    {
+      "edition_year": 2022,
+      "winner": "Argentina",
+      "winner_pop": 42265700.0,
+      "runner_up": "France",
+      "runner_up_pop": 65556000.0
+    },
+    {
+      "edition_year": 2026,
+      "winner": "Spain",
+      "winner_pop": 45872800.0,
+      "runner_up": "Argentina",
+      "runner_up_pop": 42265700.0
+    }
+  ],
+  "men_vs_women": [
+    {
+      "game": "Men",
+      "variable": "log_pop",
+      "coef": 0.644,
+      "ci_low": 0.501,
+      "ci_high": 0.787,
+      "n": 202,
+      "r2": 0.423
+    },
+    {
+      "game": "Men",
+      "variable": "log_gdp_pc",
+      "coef": 0.533,
+      "ci_low": 0.312,
+      "ci_high": 0.754,
+      "n": 202,
+      "r2": 0.423
+    },
+    {
+      "game": "Women",
+      "variable": "log_pop",
+      "coef": 0.614,
+      "ci_low": 0.452,
+      "ci_high": 0.776,
+      "n": 202,
+      "r2": 0.343
+    },
+    {
+      "game": "Women",
+      "variable": "log_gdp_pc",
+      "coef": 0.64,
+      "ci_low": 0.336,
+      "ci_high": 0.945,
+      "n": 202,
+      "r2": 0.343
+    }
+  ]
+}

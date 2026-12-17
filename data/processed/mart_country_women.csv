@@ -1,0 +1,207 @@
+team,country_key,elo_women_mean
+Afghanistan,AFG,1281.38
+Albania,ALB,1327.72
+Algeria,DZA,1567.34
+American Samoa,ASM,1305.54
+Andorra,AND,1167.22
+Angola,AGO,1472.52
+Anguilla,AIA,1400.77
+Antigua and Barbuda,ATG,1309.22
+Argentina,ARG,1636.05
+Armenia,ARM,1143.16
+Aruba,ABW,1314.31
+Australia,AUS,1968.95
+Austria,AUT,1655.7
+Azerbaijan,AZE,1350.69
+Bahamas,BHS,1360.52
+Bahrain,BHR,1388.98
+Bangladesh,BGD,1400.48
+Barbados,BRB,1456.58
+Belarus,BLR,1464.81
+Belgium,BEL,1663.81
+Belize,BLZ,1298.58
+Benin,BEN,1450.93
+Bermuda,BMU,1549.97
+Bhutan,BTN,1297.58
+Bolivia,BOL,1280.57
+Bosnia and Herzegovina,BIH,1259.3
+Botswana,BWA,1428.13
+Brazil,BRA,2127.51
+British Virgin Islands,VGB,1295.89
+Bulgaria,BGR,1250.45
+Burkina Faso,BFA,1522.42
+Burundi,BDI,1489.11
+Cambodia,KHM,1377.59
+Cameroon,CMR,1692.62
+Canada,CAN,2001.67
+Cape Verde,CPV,1476.82
+Cayman Islands,CYM,1317.22
+Central African Republic,CAF,1447.03
+Chad,TCD,1480.36
+Chile,CHL,1525.86
+China,CHN,1951.99
+Colombia,COL,1683.2
+Comoros,COM,1366.92
+Congo,COG,1520.05
+Cook Islands,COK,1392.57
+Costa Rica,CRI,1701.65
+Croatia,HRV,1337.9
+Cuba,CUB,1603.11
+Curaçao,CUW,1471.76
+Cyprus,CYP,1294.04
+Czech Republic,CZE,1657.47
+DR Congo,COD,1519.04
+Denmark,DNK,1927.95
+Djibouti,DJI,1410.75
+Dominica,DMA,1284.96
+Dominican Republic,DOM,1514.09
+Ecuador,ECU,1470.1
+Egypt,EGY,1442.04
+El Salvador,SLV,1395.6
+England,GB-ENG,2020.15
+Equatorial Guinea,GNQ,1582.45
+Eritrea,ERI,1386.76
+Estonia,EST,1171.16
+Eswatini,SWZ,1385.06
+Ethiopia,ETH,1545.8
+Faroe Islands,FRO,1385.46
+Fiji,FJI,1470.95
+Finland,FIN,1704.37
+France,FRA,2088.46
+Gabon,GAB,1441.35
+Gambia,GMB,1479.32
+Georgia,GEO,1188.31
+Germany,DEU,2248.96
+Ghana,GHA,1752.55
+Gibraltar,GIB,1276.14
+Greece,GRC,1363.08
+Grenada,GRD,1346.92
+Guam,GUM,1309.57
+Guatemala,GTM,1548.33
+Guinea,GIN,1292.02
+Guinea-Bissau,GNB,1396.56
+Guyana,GUY,1516.25
+Haiti,HTI,1618.89
+Honduras,HND,1349.56
+Hong Kong,HKG,1328.42
+Hungary,HUN,1500.95
+Iceland,ISL,1794.32
+India,IND,1547.89
+Indonesia,IDN,1221.74
+Iran,IRN,1535.34
+Iraq,IRQ,1300.9
+Israel,ISR,1325.13
+Italy,ITA,1894.13
+Ivory Coast,CIV,1585.26
+Jamaica,JAM,1646.84
+Japan,JPN,2029.49
+Jordan,JOR,1548.48
+Kazakhstan,KAZ,1247.88
+Kenya,KEN,1554.26
+Kosovo,UNK,1344.77
+Kuwait,KWT,1316.41
+Kyrgyzstan,KGZ,1336.7
+Laos,LAO,1278.34
+Latvia,LVA,1181.8
+Lebanon,LBN,1357.72
+Lesotho,LSO,1354.84
+Liberia,LBR,1485.74
+Libya,LBY,1347.16
+Liechtenstein,LIE,1335.36
+Lithuania,LTU,1230.63
+Luxembourg,LUX,1253.26
+Macau,MAC,1320.6
+Madagascar,MDG,1440.34
+Malawi,MWI,1475.83
+Malaysia,MYS,1202.68
+Maldives,MDV,1183.33
+Mali,MLI,1524.37
+Malta,MLT,1197.62
+Mauritania,MRT,1424.12
+Mauritius,MUS,1251.49
+Mexico,MEX,1799.14
+Moldova,MDA,1221.7
+Mongolia,MNG,1291.74
+Montenegro,MNE,1253.54
+Morocco,MAR,1502.89
+Mozambique,MOZ,1434.71
+Myanmar,MMR,1596.06
+Namibia,NAM,1468.82
+Nepal,NPL,1430.17
+Netherlands,NLD,1899.17
+New Caledonia,NCL,1439.97
+New Zealand,NZL,1752.37
+Nicaragua,NIC,1365.86
+Niger,NER,1364.58
+Nigeria,NGA,1869.28
+North Korea,PRK,2049.8
+North Macedonia,MKD,1155.89
+Northern Ireland,GB-NIR,1366.98
+Norway,NOR,2021.23
+Pakistan,PAK,1340.86
+Palestine,PSE,1285.45
+Panama,PAN,1577.42
+Papua New Guinea,PNG,1618.24
+Paraguay,PRY,1534.04
+Peru,PER,1378.06
+Philippines,PHL,1357.52
+Poland,POL,1600.15
+Portugal,PRT,1540.78
+Puerto Rico,PRI,1468.86
+Qatar,QAT,1404.11
+Republic of Ireland,IRL,1615.77
+Romania,ROU,1525.32
+Russia,RUS,1786.14
+Rwanda,RWA,1419.54
+Saint Kitts and Nevis,KNA,1452.21
+Saint Lucia,LCA,1468.15
+Saint Vincent and the Grenadines,VCT,1388.43
+Samoa,WSM,1399.26
+San Marino,SMR,1471.96
+Saudi Arabia,SAU,1357.22
+Scotland,GB-SCT,1721.58
+Senegal,SEN,1497.07
+Serbia,SRB,1511.57
+Seychelles,SYC,1407.14
+Sierra Leone,SLE,1419.09
+Singapore,SGP,1140.52
+Slovakia,SVK,1483.9
+Slovenia,SVN,1413.04
+Solomon Islands,SLB,1392.74
+South Africa,ZAF,1701.04
+South Korea,KOR,1817.02
+South Sudan,SSD,1402.14
+Spain,ESP,1868.93
+Sri Lanka,LKA,1283.47
+Sudan,SDN,1355.37
+Suriname,SUR,1430.43
+Sweden,SWE,2101.42
+Switzerland,CHE,1674.36
+Syria,SYR,1305.31
+São Tomé and Príncipe,STP,1371.94
+Tahiti,PYF,1464.99
+Taiwan,TWN,1608.63
+Tajikistan,TJK,1257.35
+Tanzania,TZA,1519.92
+Thailand,THA,1629.59
+Timor-Leste,TLS,1260.18
+Togo,TGO,1462.55
+Tonga,TON,1429.65
+Trinidad and Tobago,TTO,1594.96
+Tunisia,TUN,1535.22
+Turkey,TUR,1298.52
+Turkmenistan,TKM,1369.72
+Turks and Caicos Islands,TCA,1312.86
+Uganda,UGA,1477.83
+Ukraine,UKR,1669.31
+United Arab Emirates,ARE,1425.03
+United States,USA,2312.54
+United States Virgin Islands,VIR,1362.04
+Uruguay,URY,1372.12
+Uzbekistan,UZB,1588.16
+Vanuatu,VUT,1406.57
+Venezuela,VEN,1447.57
+Vietnam,VNM,1689.95
+Wales,GB-WLS,1505.13
+Zambia,ZMB,1505.59
+Zimbabwe,ZWE,1575.63

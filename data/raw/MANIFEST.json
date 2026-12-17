@@ -1,0 +1,74 @@
+{
+  "results": {
+    "retrieved_at": "2026-12-17T12:51:19+00:00",
+    "url": "https://raw.githubusercontent.com/martj42/international_results/master/results.csv",
+    "file": "results.csv",
+    "licence": "CC0",
+    "bytes": 3776581,
+    "sha256": "c1773d3e75629ceaa8215f09173f00a9053c04ecfb6bd1beb0b76080b1528dfb"
+  },
+  "shootouts": {
+    "retrieved_at": "2026-12-17T12:51:19+00:00",
+    "url": "https://raw.githubusercontent.com/martj42/international_results/master/shootouts.csv",
+    "file": "shootouts.csv",
+    "licence": "CC0",
+    "bytes": 30989,
+    "sha256": "15b2015cbdf8c4cb35f1a529e7769ee8ef2314ba575cb036512a3f49e993d23e"
+  },
+  "former_names": {
+    "retrieved_at": "2026-12-17T12:51:19+00:00",
+    "url": "https://raw.githubusercontent.com/martj42/international_results/master/former_names.csv",
+    "file": "former_names.csv",
+    "licence": "CC0",
+    "bytes": 1691,
+    "sha256": "2d57f59a3ac13b24c2fcf208ced5a38710529d122da38929838d0980b002677e"
+  },
+  "women_results": {
+    "retrieved_at": "2026-12-17T12:51:19+00:00",
+    "url": "https://raw.githubusercontent.com/martj42/womens-international-results/master/results.csv",
+    "file": "women_results.csv",
+    "licence": "CC0",
+    "bytes": 929911,
+    "sha256": "ac37dd4b3e423c0d4507e99603124ce4837bda490d7f88feaab2f30a0dbda952"
+  },
+  "owid": {
+    "retrieved_at": "2026-12-17T12:51:20+00:00",
+    "url": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
+    "file": "owid_co2.csv",
+    "licence": "CC BY 4.0",
+    "bytes": 15242657,
+    "sha256": "300fb68fe6b0d514ed7f5cf773df77d7e24a495438d84b76e2f39eba1584a0f7"
+  },
+  "wb_population": {
+    "retrieved_at": "2026-12-17T12:51:20+00:00",
+    "url": "https://raw.githubusercontent.com/datasets/population/main/data/population.csv",
+    "file": "wb_population.csv",
+    "licence": "CC BY 4.0",
+    "bytes": 561541,
+    "sha256": "6d7c008acfdb28e920e268b10a15e64839d4308c3e24d767e84635e5a5e895f6"
+  },
+  "wb_gdp": {
+    "retrieved_at": "2026-12-17T12:51:20+00:00",
+    "url": "https://raw.githubusercontent.com/datasets/gdp/main/data/gdp.csv",
+    "file": "wb_gdp.csv",
+    "licence": "CC BY 4.0",
+    "bytes": 581509,
+    "sha256": "163b0b60d993566b2ab6266e527c0f66d9215660de457d1794c06d0e9fae1c61"
+  },
+  "countries": {
+    "retrieved_at": "2026-12-17T12:51:20+00:00",
+    "url": "https://raw.githubusercontent.com/mledoze/countries/master/countries.json",
+    "file": "countries.json",
+    "licence": "ODbL",
+    "bytes": 1398083,
+    "sha256": "a291e6fc38ff1f0dc847f2de226a26a4f841cb12f517d396300c7ec25fdc3f5d"
+  },
+  "wc_standings": {
+    "retrieved_at": "2026-12-17T12:51:21+00:00",
+    "url": "https://raw.githubusercontent.com/jfjelstul/worldcup/master/data-csv/tournament_standings.csv",
+    "file": "wc_tournament_standings.csv",
+    "licence": "CC BY-SA 4.0",
+    "bytes": 6965,
+    "sha256": "a1649d448bb769ee1e808e567e5fdc2c3256267aaf14ff5902e26a5b2a7344ea"
+  }
+}
