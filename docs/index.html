@@ -28,7 +28,6 @@ button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visi
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
@@ -38,7 +37,7 @@ button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visi
 .hero .wrap{position:relative;padding-top:30px;padding-bottom:24px}
 .hero h1{font-size:clamp(36px,4.6vw,56px);max-width:none}
 .hero .lead{font-size:17px;max-width:72ch;margin:10px 0 20px;color:#dfe7e1}
-.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:2px;background:rgba(255,255,255,.14);border-radius:10px;overflow:hidden}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:2px;background:rgba(255,255,255,.14);border-radius:10px;overflow:hidden}
 .keys div{background:var(--pitch2);padding:12px 16px}
 .keys b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif;color:#fff}
 .keys span{display:block;font-size:14px;color:#cfdcd3;margin-top:6px;line-height:1.35}
@@ -93,7 +92,7 @@ nav.jump a:hover{background:rgba(255,255,255,.1)}
 .phead h3{font-size:clamp(36px,5vw,56px)}
 .phead span{color:var(--ink2)}
 .summary{font-size:18px;max-width:72ch;margin:10px 0 22px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:26px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:26px}
 .tile{background:var(--bg2);border-radius:10px;padding:14px 16px}
 .tile .v{font:700 34px/1 "Barlow Condensed",sans-serif}
 .tile .l{font-size:14px;color:var(--ink2);margin-top:6px;line-height:1.35}
@@ -197,7 +196,7 @@ th{position:sticky;top:0;background:var(--bg);color:var(--ink2);font-weight:600;
 tbody tr{cursor:pointer}tbody tr:hover td{background:var(--bg2)}
 tr.hl td{font-weight:700;box-shadow:inset 0 0 0 9999px color-mix(in srgb,var(--accent) 22%,transparent)}
 .pos{color:var(--blue)}.neg{color:var(--red)}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink2)}.stack td:empty{display:none}.tbl{max-height:none}}
+@media(max-width:600px){table{font-size:14px}th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4),th:nth-child(5),td:nth-child(5),th:nth-child(7),td:nth-child(7),th:nth-child(9),td:nth-child(9){display:none}td:nth-child(2){white-space:normal}th,td{padding:8px 6px}.keys b{font-size:28px}}
 footer{background:var(--pitch);color:#dfe7e1;padding:36px 0;font-size:15px}
 footer a{color:#fff}
 </style>
@@ -209,7 +208,7 @@ footer a{color:#fff}
     <input id="rq" placeholder="Filter by name" aria-label="Filter by country name">
     <select id="rconf" aria-label="Confederation"><option value="">All confederations</option></select>
   </div>
-  <div class="tbl"><table class="stack" id="rtable"><thead><tr>
+  <div class="tbl"><table id="rtable"><thead><tr>
     <th data-k="rank">#</th><th data-k="name">Team</th><th data-k="conf">Conf.</th><th data-k="pop">Population</th>
     <th data-k="gdp">GDP per head</th><th data-k="elo">Mean Elo</th><th data-k="exp">Expected</th><th data-k="over">Above / below</th><th data-k="val">Best 26 value</th>
   </tr></thead><tbody></tbody></table></div>
