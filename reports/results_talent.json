@@ -39,43 +39,43 @@
     }
   ],
   "mediation": {
-    "share_pop": 0.6777006977947639,
+    "share_pop": 0.677701,
     "share_pop_ci": [
-      0.5648594298186349,
-      0.8101800654235599
+      0.564859,
+      0.81018
     ],
-    "share_gdp_pc": 0.6432962268908855,
+    "share_gdp_pc": 0.643296,
     "share_gdp_pc_ci": [
-      0.5108496070247369,
-      0.8128121287367567
+      0.51085,
+      0.812812
     ],
-    "pop_effect_total": 187.61322879853248,
-    "pop_effect_direct": 60.46761272623833,
-    "r2_value_only": 0.7091394300773451,
-    "r2_size_wealth": 0.40730971509589764,
-    "r2_all": 0.7379010467642826
+    "pop_effect_total": 187.613,
+    "pop_effect_direct": 60.4676,
+    "r2_value_only": 0.709139,
+    "r2_size_wealth": 0.40731,
+    "r2_all": 0.737901
   },
   "europe": {
     "n": 46,
-    "r2_production": 0.5482097582590264,
-    "r2_conversion": 0.9426711785139668,
-    "elo_per_10x_value": 323.52152842498964
+    "r2_production": 0.54821,
+    "r2_conversion": 0.942671,
+    "elo_per_10x_value": 323.522
   },
   "poland": {
     "best26_value_eur": 253300000.0,
-    "value_expected": 255628437.31447753,
-    "talent_vs_expected": -0.009108678748495636,
+    "value_expected": 255628000.0,
+    "talent_vs_expected": -0.00910868,
     "talent_rank": 25,
-    "conversion": -35.971516699569065,
+    "conversion": -35.9715,
     "conversion_rank": 32,
-    "plays_like_value_eur": 196086544.15245312,
+    "plays_like_value_eur": 196087000.0,
     "elo": 1801.67,
     "top5_players_per_season": 26.1429,
     "ranked_of": 46
   },
   "ukraine": {
     "best26_value_eur": 209364000.0,
-    "conversion": 26.24444901069296,
+    "conversion": 26.2444,
     "elo": 1837.12
   }
 }

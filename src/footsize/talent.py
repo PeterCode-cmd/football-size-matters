@@ -16,7 +16,7 @@ import pandas as pd
 import statsmodels.formula.api as smf
 
 from .analysis import BIG_COUNTRY, SEED
-from .config import DATA_PROCESSED, REPORTS
+from .config import DATA_PROCESSED, REPORTS, round_floats
 
 log = logging.getLogger(__name__)
 VALUE_FLOOR = 1e5  # € - countries with (almost) no valued players
@@ -117,5 +117,5 @@ def run() -> dict | None:
                     top5_players_per_season=pol.top5_players, ranked_of=eu_meta["n"]),
         ukraine=dict(best26_value_eur=ukr.best26_value_eur, conversion=ukr.conversion, elo=ukr.elo_2012_2026),
     )
-    (REPORTS / "results_talent.json").write_text(json.dumps(res, indent=2, default=float))
+    (REPORTS / "results_talent.json").write_text(json.dumps(round_floats(res), indent=2, default=float))
     return dict(results=res, t=t, regimes=reg, europe=eu)

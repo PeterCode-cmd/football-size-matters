@@ -36,7 +36,7 @@ WITH vals AS (
 ),
 ranked AS (
     SELECT cm.team, v.year, v.value_eur,
-           row_number() OVER (PARTITION BY cm.team, v.year ORDER BY v.value_eur DESC) AS rk
+           row_number() OVER (PARTITION BY cm.team, v.year ORDER BY v.value_eur DESC, v.player_id) AS rk
     FROM vals v
     JOIN read_csv('{tm}/players.csv', header = true) p USING (player_id)
     JOIN citizenship_map cm ON cm.citizenship = p.country_of_citizenship

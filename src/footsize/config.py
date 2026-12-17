@@ -101,3 +101,18 @@ SOURCES: tuple[Source, ...] = (
         "FIFA World Cup final standings (top 4) 1930-2022.",
     ),
 )
+
+
+def round_floats(obj, digits: int = 6):
+    """Recursively round floats to ``digits`` significant digits (stable, diff-friendly JSON)."""
+    import math
+
+    if isinstance(obj, float):
+        return obj if obj == 0 or not math.isfinite(obj) else float(f"{obj:.{digits}g}")
+    if isinstance(obj, dict):
+        return {k: round_floats(v, digits) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [round_floats(v, digits) for v in obj]
+    if hasattr(obj, "item"):  # numpy scalars
+        return round_floats(obj.item(), digits)
+    return obj

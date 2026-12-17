@@ -17,7 +17,7 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.inspection import partial_dependence, permutation_importance
 from sklearn.model_selection import KFold, cross_val_score
 
-from .config import DATA_PROCESSED, END_YEAR, REPORTS, START_YEAR
+from .config import DATA_PROCESSED, END_YEAR, REPORTS, START_YEAR, round_floats
 
 log = logging.getLogger(__name__)
 
@@ -300,6 +300,6 @@ def run() -> dict:
         world_cup_finals=troph["world_cup_finals"].to_dict("records"),
         men_vs_women=mw.round(3).to_dict("records"),
     )
-    (REPORTS / "results.json").write_text(json.dumps(results, indent=2, default=float))
+    (REPORTS / "results.json").write_text(json.dumps(round_floats(results), indent=2, default=float))
     return dict(results=results, m=m, corr=corr, regimes=regimes, rf=rf, over=over,
                 time=time, troph=troph, mw=mw)

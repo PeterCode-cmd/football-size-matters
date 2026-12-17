@@ -5,7 +5,7 @@ I wanted to know whether big countries are better at football, so I took every i
 with population, land area and wealth. Later I added player data from Transfermarkt to see *why* the patterns look the
 way they do.
 
-**[Interactive explorer](https://USERNAME.github.io/football-size-matters/)**: hover any country, compare rating histories, sort the rankings.
+**[Interactive explorer](https://PeterCode-cmd.github.io/football-size-matters/)**: hover any country, compare rating histories, sort the rankings.
 
 <p align="center"><img src="reports/figures/01_size_vs_elo.png" width="780" alt="Population vs mean Elo rating"></p>
 
@@ -72,7 +72,7 @@ Tests (49 of them) check the Elo maths, the SQL on small made-up datasets, and t
 World Cup database. CI reruns everything weekly.
 
 ```bash
-git clone https://github.com/USERNAME/football-size-matters
+git clone https://github.com/PeterCode-cmd/football-size-matters
 cd football-size-matters
 pip install -e ".[dev]"
 make all    # download data, build, analyse, draw charts (a few minutes the first time)

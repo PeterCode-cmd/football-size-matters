@@ -62,7 +62,7 @@
       "n": 206,
       "r2": 0.2465,
       "adj_r2": 0.2428,
-      "b_log_pop": 135.6874,
+      "b_log_pop": 135.687,
       "p_log_pop": 0.0,
       "b_log_gdp_pc": NaN,
       "p_log_gdp_pc": NaN,
@@ -76,9 +76,9 @@
       "n": 206,
       "r2": 0.4078,
       "adj_r2": 0.402,
-      "b_log_pop": 173.4385,
+      "b_log_pop": 173.439,
       "p_log_pop": 0.0,
-      "b_log_gdp_pc": 168.1737,
+      "b_log_gdp_pc": 168.174,
       "p_log_gdp_pc": 0.0,
       "b_abs_lat": NaN,
       "p_abs_lat": NaN,
@@ -92,7 +92,7 @@
       "adj_r2": 0.4141,
       "b_log_pop": 163.655,
       "p_log_pop": 0.0,
-      "b_log_gdp_pc": 133.6611,
+      "b_log_gdp_pc": 133.661,
       "p_log_gdp_pc": 0.0,
       "b_abs_lat": 2.2396,
       "p_abs_lat": 0.0251,
@@ -118,7 +118,7 @@
       "n": 206,
       "r2": 0.6698,
       "adj_r2": 0.6547,
-      "b_log_pop": 136.7929,
+      "b_log_pop": 136.793,
       "p_log_pop": 0.0,
       "b_log_gdp_pc": 79.4521,
       "p_log_gdp_pc": 0.0043,
@@ -176,26 +176,26 @@
   ],
   "n_small": 119,
   "n_big": 87,
-  "r_pop_elo_small": 0.5755590778052937,
-  "r_pop_elo_big": 0.06617181726258403,
+  "r_pop_elo_small": 0.575559,
+  "r_pop_elo_big": 0.0661718,
   "breakpoint": {
-    "point_pop": 56234132.51903387,
-    "ci90_low_pop": 7038822.279364499,
-    "ci90_high_pop": 199526231.4968834,
-    "median_pop": 50118723.36272632
+    "point_pop": 56234100.0,
+    "ci90_low_pop": 7038820.0,
+    "ci90_high_pop": 199526000.0,
+    "median_pop": 50118700.0
   },
   "random_forest": {
-    "cv_r2_mean": 0.5048608828214736,
-    "cv_r2_std": 0.056608600211678434,
+    "cv_r2_mean": 0.504861,
+    "cv_r2_std": 0.0566086,
     "importance": {
-      "log_pop": 0.6199256402390282,
-      "log_area": 0.12877974848916654,
-      "log_density": 0.11749458810236352,
-      "log_gdp_pc": 0.6271138423589251,
-      "abs_lat": 0.07221425270040174
+      "log_pop": 0.619926,
+      "log_area": 0.12878,
+      "log_density": 0.117495,
+      "log_gdp_pc": 0.627114,
+      "abs_lat": 0.0722143
     }
   },
-  "overperformance_model_r2": 0.4683156500712585,
+  "overperformance_model_r2": 0.468316,
   "top10": [
     {
       "team": "Brazil",
@@ -307,18 +307,18 @@
   ],
   "poland": {
     "elo_mean": 1779.03,
-    "elo_expected": 1770.02688927572,
-    "overperformance": 9.003110724280077,
+    "elo_expected": 1770.03,
+    "overperformance": 9.00311,
     "rank": 92,
     "ranked_of": 163
   },
-  "size_coef_std_start": 0.6237247405900006,
-  "size_coef_std_end": 0.6775614513736438,
+  "size_coef_std_start": 0.623725,
+  "size_coef_std_end": 0.677561,
   "catch_up": {
-    "coef_log_pop": 44.32412812481314,
-    "p_log_pop": 5.159646062117034e-06,
-    "mean_change_big": 35.71657471264368,
-    "mean_change_small": -4.402305084745765
+    "coef_log_pop": 44.3241,
+    "p_log_pop": 5.15965e-06,
+    "mean_change_big": 35.7166,
+    "mean_change_small": -4.40231
   },
   "trophies": {
     "smallest_wc_winner_pop": 42265700.0,

@@ -22,7 +22,7 @@ import statsmodels.formula.api as smf
 from scipy import stats
 
 from . import entities, pipeline
-from .config import DATA_PROCESSED, REPORTS, TRANSFERMARKT, WAREHOUSE
+from .config import DATA_PROCESSED, REPORTS, TRANSFERMARKT, WAREHOUSE, round_floats
 
 log = logging.getLogger(__name__)
 
@@ -200,7 +200,7 @@ def selection(perf: pd.DataFrame) -> tuple[pd.DataFrame, dict] | tuple[None, Non
                    sum(value) FILTER (WHERE (position = 'Goalkeeper' AND rk = 1)
                                        OR (position <> 'Goalkeeper' AND rk <= 10)) AS best_xi
             FROM (SELECT *, row_number() OVER (PARTITION BY competition_id, team, position = 'Goalkeeper'
-                                               ORDER BY value DESC) AS rk FROM pool)
+                                               ORDER BY value DESC, player_id) AS rk FROM pool)
             GROUP BY ALL),
         used AS (
             SELECT competition_id, team, avg(xi) AS used_xi, count(*) AS games FROM (
@@ -213,6 +213,7 @@ def selection(perf: pd.DataFrame) -> tuple[pd.DataFrame, dict] | tuple[None, Non
         SELECT u.*, b.best_xi, u.used_xi / b.best_xi AS ratio, e.start_date
         FROM used u JOIN best b USING (competition_id, team) JOIN editions e USING (competition_id)
         WHERE b.best_xi > 0
+        ORDER BY competition_id, team
     """).df()
     d["tournament"] = d.competition_id.map(TOURNAMENTS)
     d["edition_year"] = pd.to_datetime(d.start_date).dt.year
@@ -244,20 +245,20 @@ def diaspora() -> tuple[pd.DataFrame, dict]:
                WHERE year(date) BETWEEN 2012 AND 2025 GROUP BY ALL"""
     imported = con.sql(f"""
         WITH r AS (SELECT pl.team, v.y, v.v, pl.abroad,
-                          row_number() OVER (PARTITION BY pl.team, v.y ORDER BY v.v DESC) AS rk
+                          row_number() OVER (PARTITION BY pl.team, v.y ORDER BY v.v DESC, player_id) AS rk
                    FROM ({vals}) v JOIN pl USING (player_id) WHERE pl.team IS NOT NULL)
         SELECT team, avg(share) AS born_abroad_share FROM (
             SELECT team, y, coalesce(sum(v) FILTER (WHERE rk <= 26 AND abroad), 0) / sum(v) FILTER (WHERE rk <= 26) AS share
-            FROM r GROUP BY ALL) GROUP BY team""").df()
+            FROM r GROUP BY ALL) GROUP BY team ORDER BY team""").df()
     exported = con.sql(f"""
         WITH x AS (SELECT pl.birth_team, pl.team, v.y, v.v,
-                          row_number() OVER (PARTITION BY pl.birth_team, v.y ORDER BY v.v DESC) AS rk
+                          row_number() OVER (PARTITION BY pl.birth_team, v.y ORDER BY v.v DESC, player_id) AS rk
                    FROM ({vals}) v JOIN pl USING (player_id) WHERE pl.birth_team IS NOT NULL)
         SELECT birth_team AS team,
                avg(coalesce(lost, 0) / best) AS exported_share FROM (
             SELECT birth_team, y, sum(v) FILTER (WHERE rk <= 26) AS best,
                    sum(v) FILTER (WHERE rk <= 26 AND coalesce(team, '?') <> birth_team) AS lost
-            FROM x GROUP BY ALL) GROUP BY 1""").df()
+            FROM x GROUP BY ALL) GROUP BY 1 ORDER BY 1""").df()
     talent = pd.read_csv(REPORTS / "tables" / "talent_by_country.csv")[
         ["team", "population", "log_pop", "log_gdp_pc", "log_value", "best26_value_eur", "confederation"]]
     d = talent.merge(imported, on="team", how="left").merge(exported, on="team", how="left")
@@ -370,5 +371,5 @@ def run() -> dict | None:
 
     res = dict(coaches=coach_res, selection=sel_res, diaspora=dia_res, panel=panel_res,
                elo_calibration=cal_res, poland_tournaments=luck)
-    (REPORTS / "results_deepdive.json").write_text(json.dumps(res, indent=2, default=float))
+    (REPORTS / "results_deepdive.json").write_text(json.dumps(round_floats(res), indent=2, default=float))
     return dict(results=res, coaches=coach_df, selection=sel_df, diaspora=dia_df, cross=cross, calibration=cal)

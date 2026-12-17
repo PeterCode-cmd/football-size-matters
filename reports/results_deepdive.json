@@ -1,8 +1,8 @@
 {
   "coaches": {
     "n_team_tournaments": 376,
-    "fired_logit_coef": -2.2023282641488104,
-    "fired_logit_p": 0.0028594926147553867,
+    "fired_logit_coef": -2.20233,
+    "fired_logit_p": 0.00285949,
     "change_rate_by_tercile": [
       {
         "tercile": "worst third",
@@ -20,16 +20,16 @@
         "count": 89
       }
     ],
-    "new_coach_effect": 0.05061751066833798,
-    "new_coach_p": 0.0026366717367575492,
+    "new_coach_effect": 0.0506175,
+    "new_coach_p": 0.00263667,
     "new_coach_ci": [
-      0.017627176200610897,
-      0.08360784513606506
+      0.0176272,
+      0.0836078
     ],
-    "prev_over_effect": -0.026172286643788248,
-    "prev_over_p": 0.6369698850044958,
-    "over_autocorr": -0.05388804224324312,
-    "split_half_r": 0.035916565269671505,
+    "prev_over_effect": -0.0261723,
+    "prev_over_p": 0.63697,
+    "over_autocorr": -0.053888,
+    "split_half_r": 0.0359166,
     "split_half_n": 34,
     "by_new_coach": [
       {
@@ -54,100 +54,100 @@
       "COPA",
       "FIWC"
     ],
-    "median_ratio": 0.6775531363400726,
+    "median_ratio": 0.677553,
     "iqr": [
-      0.5698201268265785,
-      0.7531281281281281
+      0.56982,
+      0.753128
     ],
-    "effect": -0.08034473844362383,
-    "p": 0.40855286802814716,
+    "effect": -0.0803447,
+    "p": 0.408553,
     "ci": [
-      -0.2708875868492805,
-      0.11019810996203283
+      -0.270888,
+      0.110198
     ]
   },
   "diaspora": {
     "n": 127,
-    "size_coef": -0.10703868225174142,
-    "size_p": 0.00897132880657177,
-    "wealth_coef": -0.12142483380065977,
-    "wealth_p": 0.0020902015255510158,
-    "talent_coef": -0.38512627723793696,
-    "talent_p": 0.04655206512740168,
+    "size_coef": -0.106832,
+    "size_p": 0.00908304,
+    "wealth_coef": -0.121599,
+    "wealth_p": 0.0020537,
+    "talent_coef": -0.385108,
+    "talent_p": 0.0465559,
     "countries": {
       "Algeria": {
-        "born_abroad": 0.7910047807289742,
-        "exported": 0.00532033703134272
+        "born_abroad": 0.791355,
+        "exported": 0.00532034
       },
       "Brazil": {
         "born_abroad": 0.0,
-        "exported": 0.06870118762012188
+        "exported": 0.0689414
       },
       "Croatia": {
-        "born_abroad": 0.25436804899938764,
-        "exported": 0.006250865377531717
+        "born_abroad": 0.252627,
+        "exported": 0.0074315
       },
       "England": {
-        "born_abroad": 0.06359832342954311,
-        "exported": 0.08218839169000054
+        "born_abroad": 0.0635983,
+        "exported": 0.0806642
       },
       "France": {
-        "born_abroad": 0.06547918798971407,
-        "exported": 0.21419212450495553
+        "born_abroad": 0.0640601,
+        "exported": 0.217702
       },
       "Germany": {
-        "born_abroad": 0.026531610393387337,
-        "exported": 0.08115586642925611
+        "born_abroad": 0.0252472,
+        "exported": 0.0796049
       },
       "Morocco": {
-        "born_abroad": 0.8446603447922351,
-        "exported": 0.1902067008999286
+        "born_abroad": 0.845788,
+        "exported": 0.190207
       },
       "Poland": {
-        "born_abroad": 0.0614895981729608,
-        "exported": 0.04161087396168726
+        "born_abroad": 0.0603186,
+        "exported": 0.0423583
       },
       "Portugal": {
-        "born_abroad": 0.1712980974318486,
-        "exported": 0.021028023058669004
+        "born_abroad": 0.173049,
+        "exported": 0.0231927
       },
       "Republic of Ireland": {
-        "born_abroad": 0.35689717263871706,
-        "exported": 0.006841751747023557
+        "born_abroad": 0.356888,
+        "exported": 0.00684175
       },
       "Scotland": {
-        "born_abroad": 0.3871248966088872,
-        "exported": 0.12106683373307574
+        "born_abroad": 0.384932,
+        "exported": 0.121067
       },
       "Serbia": {
-        "born_abroad": 0.15535100139771071,
-        "exported": 0.005834305717619603
+        "born_abroad": 0.155532,
+        "exported": 0.00583431
       },
       "Spain": {
-        "born_abroad": 0.09466153796034162,
-        "exported": 0.07404367975279827
+        "born_abroad": 0.0975078,
+        "exported": 0.0721006
       },
       "Switzerland": {
-        "born_abroad": 0.18823270716530913,
-        "exported": 0.2694641653430247
+        "born_abroad": 0.188317,
+        "exported": 0.270722
       },
       "Ukraine": {
-        "born_abroad": 0.11400529088237209,
-        "exported": 0.016540788149352073
+        "born_abroad": 0.114005,
+        "exported": 0.01838
       },
       "Wales": {
-        "born_abroad": 0.3430461279967342,
-        "exported": 0.0015210557763749254
+        "born_abroad": 0.342533,
+        "exported": 0.00152106
       }
     }
   },
   "panel": {
     "n_obs": 1878,
     "n_teams": 164,
-    "fe_value": 82.4301650342652,
-    "fe_value_p": 2.5488104168655056e-06,
-    "fe_gdp": 12.814146727166486,
-    "fe_gdp_p": 0.7747703004718243,
+    "fe_value": 82.4302,
+    "fe_value_p": 2.54881e-06,
+    "fe_gdp": 12.8141,
+    "fe_gdp_p": 0.77477,
     "cross_lagged": [
       {
         "spec": "pooled",
@@ -182,29 +182,29 @@
         "p": 0.6762
       }
     ],
-    "long_diff_value": 114.90917044280614,
-    "long_diff_value_p": 9.069556869057602e-05,
-    "long_diff_gdp": -44.95013020295018,
-    "long_diff_gdp_p": 0.47973123701565845,
+    "long_diff_value": 114.909,
+    "long_diff_value_p": 9.06956e-05,
+    "long_diff_gdp": -44.9501,
+    "long_diff_gdp_p": 0.479731,
     "long_diff_n": 131,
     "poland_change": {
-      "elo": 58.36005873922454,
-      "value_multiple": 1.6869637787708853,
-      "gdp_pc_multiple": 1.8002433709323158
+      "elo": 58.3601,
+      "value_multiple": 1.68696,
+      "gdp_pc_multiple": 1.80024
     }
   },
   "elo_calibration": {
     "n": 17614,
-    "slope": 0.924205125962599,
-    "intercept": 0.049682972775167686,
-    "favourite_wins_share": 0.7857091198379981
+    "slope": 0.924205,
+    "intercept": 0.049683,
+    "favourite_wins_share": 0.785709
   },
   "poland_tournaments": {
     "tournaments": 8,
     "below": 6,
     "games": 27,
-    "points_vs_expected": -1.6750788762660256,
-    "z": -0.856413434679081,
-    "p_two_sided": 0.39176913613211517
+    "points_vs_expected": -1.67508,
+    "z": -0.856413,
+    "p_two_sided": 0.391769
   }
 }
