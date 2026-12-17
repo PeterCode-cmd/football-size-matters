@@ -5,7 +5,7 @@ I wanted to know whether big countries are better at football, so I took every i
 with population, land area and wealth. Later I added player data from Transfermarkt to see *why* the patterns look the
 way they do.
 
-**[Interactive explorer](https://PeterCode-cmd.github.io/football-size-matters/)**: hover any country, compare rating histories, sort the rankings.
+**[Interactive explorer](https://PeterCode-cmd.github.io/football-size-matters/)**: a world map of who plays above their size, a profile for every national team (rating history, squad value, coaches at each tournament), the main findings and a sortable ranking.
 
 <p align="center"><img src="reports/figures/01_size_vs_elo.png" width="780" alt="Population vs mean Elo rating"></p>
 

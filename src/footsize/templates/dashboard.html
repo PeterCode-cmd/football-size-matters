@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does size matter in football?</title>
+<meta name="claude:search" content="Interactive data story on whether country size explains national football team strength. A world map of who plays above their size, a profile for every national team with its rating history, squad value and tournament coaches, five headline findings with charts, and a sortable ranking. A football analytics explorer in the style of a sports data feature.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#141716);--bg2:light-dark(#f3f4f0,#1d211f);--ink:light-dark(#15181a,#eef0ec);--ink2:light-dark(#5b6166,#a3a9a5);
+  --rule:light-dark(#e2e4de,#2e3431);--pitch:light-dark(#0e4d33,#0b2e21);--pitch2:light-dark(#13603f,#103a2a);--chalk:#f4f5ef;
+  --accent:#ffd400;--blue:light-dark(#257de0,#338ced);--orange:light-dark(#f47230,#e76624);--red:light-dark(#ec4647,#eb6263);
+  --mid:light-dark(#e6e7e3,#3a3f3c);--nodata:light-dark(#d3d5cf,#2a2f2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:clamp(30px,4vw,44px)}h3{font-size:clamp(24px,2.6vw,30px)}
+a{color:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:56px 0;border-top:1px solid var(--rule)}
+.sub{color:var(--ink2);max-width:70ch;margin:10px 0 22px}
+button,input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:9px 12px;min-height:44px}
+button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--pitch);color:var(--chalk);position:relative;overflow:hidden}
+.hero svg.lines{position:absolute;inset:0;width:100%;height:100%;opacity:.13;pointer-events:none}
+.hero .wrap{position:relative;padding-top:30px;padding-bottom:24px}
+.hero h1{font-size:clamp(36px,4.6vw,56px);max-width:none}
+.hero .lead{font-size:17px;max-width:72ch;margin:10px 0 20px;color:#dfe7e1}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:2px;background:rgba(255,255,255,.14);border-radius:10px;overflow:hidden}
+.keys div{background:var(--pitch2);padding:12px 16px}
+.keys b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif;color:#fff}
+.keys span{display:block;font-size:14px;color:#cfdcd3;margin-top:6px;line-height:1.35}
+nav.jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+nav.jump a{color:var(--chalk);text-decoration:none;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;font-weight:600;font-size:15px}
+nav.jump a:hover{background:rgba(255,255,255,.1)}
+</style>
+<header class="hero">
+  <svg class="lines" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3">
+    <rect x="40" y="30" width="1120" height="440"/><line x1="600" y1="30" x2="600" y2="470"/><circle cx="600" cy="250" r="78"/>
+    <rect x="40" y="140" width="150" height="220"/><rect x="1010" y="140" width="150" height="220"/>
+    <rect x="40" y="200" width="55" height="100"/><rect x="1105" y="200" width="55" height="100"/>
+  </svg>
+  <div class="wrap">
+    <h1>Does size matter in football?</h1>
+    <p class="lead">Every international match since 1872, an Elo rating for <span id="n-countries"></span> national teams, and the question
+      whether big countries are better. Short answer: up to about 10 million people, yes. After that it's money, players, and how well a team uses them.</p>
+    <div class="keys" id="keys"></div>
+    <nav class="jump"><a href="#map">World map</a><a href="#country">Country profile</a><a href="#findings">Five findings</a><a href="#ranking">Ranking</a></nav>
+  </div>
+</header>
+
+<style>
+#map .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+#map .bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#mapbox{position:relative}
+#worldmap{width:100%;display:block}
+#worldmap path{stroke:var(--bg);stroke-width:.6;cursor:pointer}
+#worldmap path:hover,#worldmap path.sel{stroke:var(--ink);stroke-width:1.6}
+.legend{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink2);flex-wrap:wrap;margin-top:6px}
+.legend .ramp{width:220px;height:10px;border-radius:5px}
+.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;max-width:240px;z-index:5}
+.tip b{font-weight:600}
+</style>
+<section id="map" style="padding-top:34px"><div class="wrap">
+  <h2>Who plays above their size?</h2>
+  <p class="sub">Each country coloured by how its average Elo since 2000 compares with what its population, wealth and latitude predict.
+    Blue plays above its size, red below. Click a country to open its profile.</p>
+  <div class="bar" role="group" aria-label="Map metric">
+    <button id="m-over" aria-pressed="true">Above / below expectation</button>
+    <button id="m-elo" aria-pressed="false">Mean Elo</button>
+    <button id="m-val" aria-pressed="false">Value of best 26 players</button>
+  </div>
+  <div id="mapbox"><svg id="worldmap" role="img" aria-label="World map of national football teams"></svg><div class="tip" id="maptip"></div></div>
+  <div class="legend" id="legend"></div>
+</div></section>
+
+<style>
+#country .pick{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 22px}
+#country .pick label{display:flex;gap:8px;align-items:center;color:var(--ink2);font-size:15px}
+.phead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.phead h3{font-size:clamp(36px,5vw,56px)}
+.phead span{color:var(--ink2)}
+.summary{font-size:18px;max-width:72ch;margin:10px 0 22px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:26px}
+.tile{background:var(--bg2);border-radius:10px;padding:14px 16px}
+.tile .v{font:700 34px/1 "Barlow Condensed",sans-serif}
+.tile .l{font-size:14px;color:var(--ink2);margin-top:6px;line-height:1.35}
+.tile .v.pos{color:var(--blue)}.tile .v.neg{color:var(--red)}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.chart{width:100%;height:360px}
+.tours h4{margin:0 0 10px;font:600 15px Barlow,sans-serif;color:var(--ink2)}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.trow small{display:block;color:var(--ink2);font-size:13px}
+.tbar{position:relative;height:18px;background:var(--bg2);border-radius:4px}
+.tbar i{position:absolute;top:0;bottom:0;border-radius:3px}
+.tbar em{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--ink2)}
+.tbar b{position:absolute;right:-2px;top:20px;font:500 12px Barlow,sans-serif;color:var(--ink2)}
+.none{color:var(--ink2);font-size:15px}
+</style>
+<section id="country"><div class="wrap">
+  <h2>Country profile</h2>
+  <div class="pick">
+    <label for="cin">Country <input id="cin" list="clist" autocomplete="off" placeholder="Type a country"></label>
+    <datalist id="clist"></datalist>
+    <label for="cmp">Compare with <select id="cmp"></select></label>
+  </div>
+  <div class="phead"><h3 id="pname"></h3><span id="pmeta"></span></div>
+  <p class="summary" id="psum"></p>
+  <div class="tiles" id="ptiles"></div>
+  <div class="pgrid">
+    <div><h4 style="margin:0 0 4px;font:600 15px Barlow,sans-serif;color:var(--ink2)">Year-end Elo rating</h4><div id="pchart" class="chart" role="img" aria-label="Elo rating history"></div></div>
+    <div class="tours"><h4>Major tournaments: coach and result against Elo expectation</h4><div id="ptours"></div></div>
+  </div>
+</div></section>
+
+<style>
+.finding{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:34px;padding:34px 0;border-bottom:1px solid var(--rule)}
+.finding:last-child{border-bottom:0}
+@media(max-width:860px){.finding{grid-template-columns:minmax(0,1fr)}}
+.finding p{margin:12px 0 0;max-width:60ch}
+.big{font:700 44px/1 "Barlow Condensed",sans-serif;display:block;margin-top:16px}
+.big+small{color:var(--ink2);font-size:14px}
+.hbar{display:grid;grid-template-columns:130px minmax(0,1fr) 46px;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+.hbar .tr{position:relative;height:14px}
+.hbar .tr i{position:absolute;top:0;bottom:0;border-radius:3px}
+.hbar .tr em{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink2)}
+.hbar.hl{font-weight:700}
+.rate{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;margin:10px 0;font-size:15px}
+.rate .tr{height:28px;background:var(--bg2);border-radius:4px;position:relative}
+.rate .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.rate .tr b{position:absolute;left:10px;top:3px;font-weight:600;color:#fff}
+.wc{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--rule);font-size:15px;align-items:center}
+.wc small{color:var(--ink2)}
+.wc .pb{height:8px;border-radius:4px;background:var(--orange);margin-top:4px}
+.wc .pb.ru{background:var(--mid)}
+</style>
+<section id="findings"><div class="wrap">
+  <h2>Five things the data shows</h2>
+  <p class="sub">Every number here comes from the pipeline in the repository. Methods, confidence intervals and caveats are in the README.</p>
+
+  <div class="finding">
+    <div><h3>Size helps, but only up to about 10 million people</h3>
+      <p>In smaller countries, a ten-times bigger population is worth about <b id="f1a"></b> Elo. Above 10 million the effect disappears
+        (<span id="f1b"></span>, not significant) and wealth takes over. Small nations are short of people; big nations are short of investment.</p>
+      <span class="big" id="f1c"></span><small>Elo for 10× more wealth per head, in countries above 10M people</small></div>
+    <div id="f1chart" class="chart" style="height:400px" role="img" aria-label="Population against mean Elo"></div>
+  </div>
+
+  <div class="finding">
+    <div><h3>In Europe, a squad's price explains almost everything</h3>
+      <p>The market value of a country's 26 best players explains <b id="f2a"></b> of the differences in Elo between
+        <span id="f2n"></span> European countries. Every ten-fold increase in squad value is worth about <span id="f2b"></span> Elo.
+        Worldwide, about <span id="f2c"></span> of the size effect runs through producing players. Colour shows who gets more or less out of their squad than its price predicts.</p></div>
+    <div id="f2chart" class="chart" style="height:400px" role="img" aria-label="Squad value against Elo, European countries"></div>
+  </div>
+
+  <div class="finding">
+    <div><h3>Poland's problem is using its players, not having them</h3>
+      <p id="f3text"></p>
+      <span class="big" id="f3big"></span><small id="f3small"></small></div>
+    <div><div id="f3bars"></div><p class="none" style="margin-top:8px">European countries with at least 4M people: Elo above or below what their squad value predicts, 2012–2026.</p></div>
+  </div>
+
+  <div class="finding">
+    <div><h3>Coaches get fired after bad tournaments, but stability doesn't pay</h3>
+      <p id="f4text"></p></div>
+    <div id="f4bars"></div>
+  </div>
+
+  <div class="finding">
+    <div><h3>Being good doesn't need size. Winning the World Cup does.</h3>
+      <p id="f5text"></p></div>
+    <div id="f5rows"></div>
+  </div>
+</div></section>
+
+<style>
+#ranking .bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tbl{max-height:620px;overflow:auto;border:1px solid var(--rule);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3){text-align:left}
+th{position:sticky;top:0;background:var(--bg);color:var(--ink2);font-weight:600;cursor:pointer;user-select:none}
+tbody tr{cursor:pointer}tbody tr:hover td{background:var(--bg2)}
+tr.hl td{font-weight:700;box-shadow:inset 0 0 0 9999px color-mix(in srgb,var(--accent) 22%,transparent)}
+.pos{color:var(--blue)}.neg{color:var(--red)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink2)}.stack td:empty{display:none}.tbl{max-height:none}}
+footer{background:var(--pitch);color:#dfe7e1;padding:36px 0;font-size:15px}
+footer a{color:#fff}
+</style>
+<section id="ranking"><div class="wrap">
+  <h2>Ranking: above and below expectation</h2>
+  <p class="sub">Mean Elo 2000–2026 minus what population, wealth and latitude predict. Countries under 1M people are listed but not ranked:
+    their teams mostly play each other, which inflates their ratings. Click a column to sort, a row to open the profile.</p>
+  <div class="bar">
+    <input id="rq" placeholder="Filter by name" aria-label="Filter by country name">
+    <select id="rconf" aria-label="Confederation"><option value="">All confederations</option></select>
+  </div>
+  <div class="tbl"><table class="stack" id="rtable"><thead><tr>
+    <th data-k="rank">#</th><th data-k="name">Team</th><th data-k="conf">Conf.</th><th data-k="pop">Population</th>
+    <th data-k="gdp">GDP per head</th><th data-k="elo">Mean Elo</th><th data-k="exp">Expected</th><th data-k="over">Above / below</th><th data-k="val">Best 26 value</th>
+  </tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<footer><div class="wrap">
+  Code, data pipeline and methods: <a href="https://github.com/__REPO__">github.com/__REPO__</a>.
+  Data: martj42/international_results, World Bank, Our World in Data, mledoze/countries, dcaribou/transfermarkt-datasets (Transfermarkt).
+  Elo ratings computed in the repository from every match since 1872.
+</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script>
+{
+const D = __DATA__;
+const WORLD = __WORLD__;
+const C = D.countries, F = D.findings;
+const NAMES = Object.keys(C).sort((a, b) => a.localeCompare(b));
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const probe = document.createElement('span'); probe.style.display = 'none'; document.body.appendChild(probe);
+const css = n => { probe.style.color = `var(${n})`; return getComputedStyle(probe).color; };  // resolves light-dark() to rgb
+const fmtPop = v => v == null ? '–' : v >= 1e9 ? (v/1e9).toFixed(2)+'B' : v >= 1e6 ? (v/1e6).toFixed(v < 1e7 ? 1 : 0)+'M' : Math.round(v/1e3)+'k';
+const fmtEur = v => v == null || v < 1e5 ? '–' : v >= 1e9 ? '€'+(v/1e9).toFixed(1)+'B' : v >= 1e6 ? '€'+Math.round(v/1e6)+'M' : '€'+Math.round(v/1e3)+'k';
+const sgn = (v, d=0) => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+const pct = v => v == null ? '–' : Math.round(v*100)+'%';
+const POL = C['Poland'];
+let sel = 'Poland', cmp = '', metric = 'over';
+
+// ------------------------------------------------------------ hero
+$('n-countries').textContent = F.n_countries;
+const wcMin = F.wc_finals.reduce((m, r) => Math.min(m, r.winner_pop), Infinity);
+const keys = [
+  [sgn(F.small_pop), 'Elo for a 10× bigger population, in countries below 10M people'],
+  [sgn(F.big_pop) , 'the same, above 10M people: no measurable effect'],
+  [Math.floor(wcMin/1e6)+'M+', 'people in every World Cup winner since 2002'],
+  POL && POL.plays_like ? [fmtEur(POL.plays_like), 'what Poland’s '+fmtEur(POL.val)+' squad has played like since 2012'] : null,
+].filter(Boolean);
+$('keys').innerHTML = keys.map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+
+// ------------------------------------------------------------ plotly helpers
+const layout = (extra) => Object.assign({paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+  font: {family: 'Barlow, sans-serif', color: css('--ink2'), size: 13}, margin: {l: 52, r: 14, t: 10, b: 46},
+  hoverlabel: {bgcolor: css('--bg'), bordercolor: css('--rule'), font: {color: css('--ink'), family: 'Barlow, sans-serif'}},
+  showlegend: false}, extra);
+const axis = (title, extra) => Object.assign({title: {text: title, font: {size: 13}}, gridcolor: css('--rule'), zeroline: false,
+  linecolor: css('--rule'), tickfont: {size: 12}}, extra);
+const cfg = {displayModeBar: false, responsive: true};
+const popTicks = {type: 'log', tickvals: [1e5, 1e6, 1e7, 1e8, 1e9], ticktext: ['100k', '1M', '10M', '100M', '1B']};
+const valTicks = {type: 'log', tickvals: [1e7, 3e7, 1e8, 3e8, 1e9, 3e9], ticktext: ['€10M', '€30M', '€100M', '€300M', '€1B', '€3B']};
+const divColor = (v, lim) => { const t = Math.max(-1, Math.min(1, v / lim));   // red -> grey -> blue, through grey exactly
+  return t < 0 ? d3.interpolateLab(css('--mid'), css('--red'))(-t) : d3.interpolateLab(css('--mid'), css('--blue'))(t); };
+
+// ------------------------------------------------------------ map
+const feats = topojson.feature(WORLD, WORLD.objects.countries).features.filter(f => f.id !== '010');
+feats.forEach(f => { if (!f.id && f.properties.name === 'Kosovo') f.id = 'XK'; });
+const byMap = {};
+for (const [t, c] of Object.entries(C)) if (c.map && !byMap[c.map]) byMap[c.map] = t;
+const METRICS = {
+  over: {get: c => c.rank ? c.over : null, color: v => divColor(v, 400),
+         legend: ['−400', 'as expected', '+400'], ramp: () => `linear-gradient(90deg,${css('--red')},${css('--mid')},${css('--blue')})`,
+         fmt: v => sgn(v)+' Elo vs expected', sub: 'Blue plays above its size, red below. Grey: under 1M people or no data.'},
+  elo:  {get: c => c.elo, color: v => d3.interpolateLab(css('--mid'), css('--blue'))(Math.max(0, Math.min(1, (v-1200)/850))),
+         legend: ['1200', '', '2050'], ramp: () => `linear-gradient(90deg,${css('--mid')},${css('--blue')})`,
+         fmt: v => Math.round(v)+' mean Elo', sub: 'Average year-end Elo rating, 2000–2026.'},
+  val:  {get: c => c.val ?? null, color: v => d3.interpolateLab(css('--mid'), css('--orange'))(Math.max(0, Math.min(1, (Math.log10(Math.max(v,1e6))-6)/3.4))),
+         legend: ['€1M', '', '€2.5B'], ramp: () => `linear-gradient(90deg,${css('--mid')},${css('--orange')})`,
+         fmt: v => fmtEur(v)+' best 26 players', sub: 'Market value of each country’s 26 most valuable players, average 2012–2025 (Transfermarkt).'},
+};
+const svg = d3.select('#worldmap');
+const tip = $('maptip');
+function drawMap() {
+  const w = $('mapbox').clientWidth, h = Math.round(w * 0.5);
+  svg.attr('viewBox', `0 0 ${w} ${h}`).attr('height', h);
+  const proj = d3.geoNaturalEarth1().fitSize([w, h], {type: 'FeatureCollection', features: feats});
+  const path = d3.geoPath(proj), M = METRICS[metric];
+  svg.selectAll('path').data(feats, f => f.id + f.properties.name).join('path')
+    .attr('d', path)
+    .attr('class', f => byMap[f.id] === sel ? 'sel' : null)
+    .attr('fill', f => { const t = byMap[f.id], v = t ? M.get(C[t]) : null; return v == null ? css('--nodata') : M.color(v); })
+    .on('mousemove', (ev, f) => {
+      const t = byMap[f.id], box = $('mapbox').getBoundingClientRect();
+      const v = t ? M.get(C[t]) : null;
+      tip.innerHTML = t ? `<b>${esc(t)}</b><br>${esc(v == null ? 'no data' : M.fmt(v))}<br><span style="color:var(--ink2)">${esc(fmtPop(C[t].pop))} people</span>` : esc(f.properties.name);
+      tip.style.display = 'block';
+      const x = ev.clientX - box.left, y = ev.clientY - box.top;
+      tip.style.left = Math.min(x + 14, box.width - 250) + 'px'; tip.style.top = (y + 14) + 'px';
+    })
+    .on('mouseleave', () => { tip.style.display = 'none'; })
+    .on('click', (ev, f) => { const t = byMap[f.id]; if (t) { select(t); $('country').scrollIntoView({behavior: 'smooth'}); } });
+  $('legend').innerHTML = `<span>${esc(M.legend[0])}</span><span class="ramp" style="background:${M.ramp()}"></span><span>${esc(M.legend[2])}</span><span>· ${esc(M.sub)}</span>`;
+}
+for (const k of Object.keys(METRICS)) $('m-'+k).addEventListener('click', () => {
+  metric = k; for (const j of Object.keys(METRICS)) $('m-'+j).setAttribute('aria-pressed', String(j === k)); drawMap();
+});
+const mapObserver = new ResizeObserver(() => drawMap());
+mapObserver.observe($('mapbox'));
+
+// ------------------------------------------------------------ profile
+$('clist').innerHTML = NAMES.map(n => `<option value="${esc(n)}">`).join('');
+$('cmp').innerHTML = '<option value="">nobody</option>' + NAMES.map(n => `<option>${esc(n)}</option>`).join('');
+function tile(v, l, cls='') { return `<div class="tile"><div class="v ${cls}">${esc(v)}</div><div class="l">${esc(l)}</div></div>`; }
+function summary(t, c) {
+  const s = [];
+  if (c.rank) s.push(`${t} has averaged ${Math.round(c.elo)} Elo since 2000, ${Math.abs(Math.round(c.over))} points ${c.over >= 0 ? 'above' : 'below'} what its size, wealth and latitude predict (#${c.rank} of ${F.ranked_of}).`);
+  else s.push(`${t} has averaged ${Math.round(c.elo)} Elo since 2000. With under 1M people it isn’t ranked against expectation.`);
+  if (c.conv != null) {
+    const tal = c.val_exp ? Math.round((c.val / c.val_exp - 1) * 100) : null;
+    s.push(`Its best 26 players are worth ${fmtEur(c.val)}${tal != null ? `, ${Math.abs(tal)}% ${tal >= 0 ? 'more' : 'less'} than a European country of its size and wealth would have` : ''}. Since 2012 it has played like a ${fmtEur(c.plays_like)} squad (#${c.conv_rank} of ${F.europe_n} in Europe at using its players).`);
+  } else if (c.val) s.push(`Its 26 most valuable players were worth ${fmtEur(c.val)} on average in 2012–2025.`);
+  return s.join(' ');
+}
+function render() {
+  const c = C[sel];
+  $('pname').textContent = sel;
+  $('pmeta').textContent = `${c.conf || ''} · ${fmtPop(c.pop)} people · GDP per head $${c.gdp ? Math.round(c.gdp).toLocaleString('en') : '–'}`;
+  $('psum').textContent = summary(sel, c);
+  const t = [
+    tile(Math.round(c.elo), 'mean Elo 2000–2026' + (c.he.length ? ` · ${Math.round(c.he[c.he.length-1])} now` : '')),
+    c.rank ? tile(sgn(c.over), `Elo vs expected · #${c.rank} of ${F.ranked_of}`, c.over >= 0 ? 'pos' : 'neg') : tile('n/a', 'not ranked (under 1M people)'),
+    tile(c.wcs ? `${c.wcs} ×` : String(c.wc), c.wcs ? `World Cup titles · ${c.wc} World Cup matches` : `World Cup matches since 2000 · ${c.cont} continental titles`),
+  ];
+  if (c.val) t.push(tile(fmtEur(c.val), c.val_exp ? `best 26 players · European norm for its size ${fmtEur(c.val_exp)}` : 'value of best 26 players, 2012–2025'));
+  if (c.conv != null) t.push(tile(sgn(c.conv), `Elo vs its squad value · #${c.conv_rank} of ${F.europe_n} in Europe`, c.conv >= 0 ? 'pos' : 'neg'));
+  if (c.abroad != null) t.push(tile(pct(c.abroad), `of squad value born abroad · ${pct(c.exported)} of home-born talent plays for others`));
+  $('ptiles').innerHTML = t.join('');
+  const traces = [{x: c.hy, y: c.he, mode: 'lines', line: {color: css('--blue'), width: 2.5}, name: sel,
+                   hovertemplate: `<b>${esc(sel)}</b> %{x}: %{y:.0f}<extra></extra>`}];
+  if (cmp && C[cmp]) traces.push({x: C[cmp].hy, y: C[cmp].he, mode: 'lines', line: {color: css('--orange'), width: 2.5}, name: cmp,
+                   hovertemplate: `<b>${esc(cmp)}</b> %{x}: %{y:.0f}<extra></extra>`});
+  const shapes = [], ann = [];
+  if (c.exp) { shapes.push({type: 'line', xref: 'paper', x0: 0, x1: 1, y0: c.exp, y1: c.exp, line: {color: css('--ink2'), dash: 'dot', width: 1.4}});
+               ann.push({xref: 'paper', x: 0, y: c.exp, yanchor: 'bottom', xanchor: 'left', showarrow: false, text: 'expected from size & wealth', font: {size: 12, color: css('--ink2')}}); }
+  ann.push({xref: 'paper', x: 1, y: c.he[c.he.length-1], xanchor: 'right', yanchor: 'bottom', showarrow: false, text: esc(sel), font: {color: css('--ink'), size: 13}});
+  if (cmp && C[cmp]) ann.push({xref: 'paper', x: 1, y: C[cmp].he[C[cmp].he.length-1], xanchor: 'right', yanchor: 'top', showarrow: false, text: esc(cmp), font: {color: css('--ink'), size: 13}});
+  Plotly.react('pchart', traces, layout({xaxis: axis(''), yaxis: axis('Elo'), shapes, annotations: ann, hovermode: 'x unified'}), cfg);
+  const tours = c.tours || [];
+  $('ptours').innerHTML = tours.length ? tours.slice().reverse().map(r => {
+    const lim = 1.5, v = Math.max(-lim, Math.min(lim, r.over)), w = Math.abs(v) / lim * 50;
+    const bar = `<i style="${v >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`};background:${v >= 0 ? css('--blue') : css('--red')}"></i>`;
+    return `<div class="trow"><div>${r.y} ${esc(r.t)}<small>${esc(r.coach)} · ${r.g} games · ${r.pts} pts</small></div>
+      <div class="tbar" title="${esc(sgn(r.over, 2))} points vs Elo expectation">${bar}<em></em><b>${esc(sgn(r.over, 1))} pts</b></div></div>`;
+  }).join('') : '<p class="none">No World Cup, Euro or recent continental-cup appearances with coach data.</p>';
+  drawMap(); drawF1(); drawF2(); highlightTable();
+}
+function select(t) { if (!C[t]) return; sel = t; $('cin').value = t; render(); }
+$('cin').addEventListener('change', e => { if (C[e.target.value]) select(e.target.value); });
+$('cin').addEventListener('input', e => { if (C[e.target.value]) select(e.target.value); });
+$('cmp').addEventListener('change', e => { cmp = e.target.value; render(); });
+
+// ------------------------------------------------------------ findings
+$('f1a').textContent = sgn(F.small_pop); $('f1b').textContent = sgn(F.big_pop); $('f1c').textContent = sgn(F.big_gdp);
+function drawF1() {
+  const rows = NAMES.map(n => [n, C[n]]).filter(([, c]) => c.pop && c.elo);
+  const bins = d3.range(4.5, 9.4, 0.5).map(b => { const v = rows.filter(([, c]) => Math.log10(c.pop) >= b && Math.log10(c.pop) < b + 0.5).map(([, c]) => c.elo);
+    return v.length >= 4 ? [10 ** (b + 0.25), d3.median(v)] : null; }).filter(Boolean);
+  const s = rows.find(([n]) => n === sel);
+  Plotly.react('f1chart', [
+    {x: rows.map(([, c]) => c.pop), y: rows.map(([, c]) => c.elo), text: rows.map(([n]) => n), mode: 'markers', type: 'scatter',
+     marker: {size: 8, color: css('--blue'), opacity: .55, line: {color: css('--bg'), width: 1}}, hovertemplate: '<b>%{text}</b><br>%{x:.3s} people · %{y:.0f} Elo<extra></extra>'},
+    {x: bins.map(b => b[0]), y: bins.map(b => b[1]), mode: 'lines', line: {color: css('--ink'), width: 2.5}, hoverinfo: 'skip'},
+    s ? {x: [s[1].pop], y: [s[1].elo], text: [s[0]], mode: 'markers+text', textposition: 'top center', textfont: {color: css('--ink'), size: 13},
+         marker: {size: 14, color: css('--accent'), line: {color: css('--ink'), width: 1.5}}, hoverinfo: 'skip'} : {}
+  ], layout({xaxis: axis('Population (log scale)', popTicks), yaxis: axis('Mean Elo 2000–2026'),
+    shapes: [{type: 'line', x0: 1e7, x1: 1e7, yref: 'paper', y0: 0, y1: 1, line: {color: css('--ink2'), dash: 'dot', width: 1.2}}],
+    annotations: [{x: 7, xref: 'x', y: 1, yref: 'paper', text: '10M', showarrow: false, xanchor: 'left', yanchor: 'top', font: {size: 12, color: css('--ink2')}},
+                  {xref: 'paper', x: 0.01, y: 0.98, yref: 'paper', text: 'line: median by population band', showarrow: false, xanchor: 'left', font: {size: 12, color: css('--ink2')}}]}), cfg);
+}
+const EU = NAMES.filter(n => C[n].conv != null);
+if (F.europe_r2 != null) {
+  $('f2a').textContent = Math.round(F.europe_r2 * 100) + '%'; $('f2n').textContent = F.europe_n;
+  $('f2b').textContent = sgn(F.elo_per_10x); $('f2c').textContent = Math.round(F.mediated * 100) + '%';
+}
+function drawF2() {
+  if (!EU.length) { $('f2chart').innerHTML = '<p class="none">Needs the Transfermarkt layer.</p>'; return; }
+  const xs = EU.map(n => Math.log10(C[n].val)), ys = EU.map(n => C[n].elo12);
+  const mx = d3.mean(xs), my = d3.mean(ys), b = d3.sum(xs.map((x, i) => (x - mx) * (ys[i] - my))) / d3.sum(xs.map(x => (x - mx) ** 2)), a = my - b * mx;
+  const lx = d3.extent(xs);
+  const s = EU.includes(sel) ? sel : null;
+  const labels = new Set(['Spain', 'Croatia', 'Ukraine', 'Switzerland', 'Estonia', 'Malta']);  // well-separated; the rest on hover
+  Plotly.react('f2chart', [
+    {x: [10 ** lx[0], 10 ** lx[1]], y: [a + b * lx[0], a + b * lx[1]], mode: 'lines', line: {color: css('--ink2'), width: 1.4}, hoverinfo: 'skip'},
+    {x: EU.map(n => C[n].val), y: ys, text: EU, customdata: EU.map(n => [fmtEur(C[n].val), sgn(C[n].conv)]),
+     mode: 'markers+text', textposition: 'top center', textfont: {size: 11, color: css('--ink2')},
+     texttemplate: EU.map(n => labels.has(n) && n !== s ? n : ''),
+     marker: {size: 11, color: EU.map(n => divColor(C[n].conv, 90)), line: {color: css('--ink2'), width: .6}},
+     hovertemplate: '<b>%{text}</b><br>squad %{customdata[0]} · Elo %{y:.0f}<br>%{customdata[1]} Elo vs squad value<extra></extra>'},
+    s ? {x: [C[s].val], y: [C[s].elo12], text: [s], mode: 'markers+text', textposition: 'bottom center', textfont: {color: css('--ink'), size: 13},
+         marker: {size: 15, color: css('--accent'), line: {color: css('--ink'), width: 1.5}}, hoverinfo: 'skip'} : {}
+  ], layout({xaxis: axis('Value of best 26 players, avg 2012–2025 (log)', valTicks), yaxis: axis('Mean Elo 2012–2026')}), cfg);
+  $('f2chart').on?.('plotly_click', ev => { const n = ev.points?.[0]?.text; if (C[n]) { select(n); $('country').scrollIntoView({behavior: 'smooth'}); } });
+}
+(function f3() {
+  if (!POL || POL.conv == null) { $('f3text').textContent = 'Needs the Transfermarkt layer.'; return; }
+  const ua = C['Ukraine'];
+  $('f3text').textContent = `Poland produces almost exactly as much talent as a European country of its size and wealth should: its best 26 players are worth ${fmtEur(POL.val)}, against an expected ${fmtEur(POL.val_exp)}. `
+    + `But its results since 2012 match a ${fmtEur(POL.plays_like)} squad. Only ${F.europe_n - POL.conv_rank} of ${F.europe_n} European countries make worse use of their players.`
+    + (ua && ua.conv != null ? ` Ukraine, with a similar population and a cheaper squad (${fmtEur(ua.val)}), has a higher rating.` : '');
+  $('f3big').textContent = sgn(POL.conv) + ' Elo'; $('f3small').textContent = `Poland vs its squad value · #${POL.conv_rank} of ${F.europe_n}`;
+  const rows = EU.filter(n => C[n].pop >= 4e6).sort((a, b) => C[b].conv - C[a].conv);
+  const lim = Math.max(...rows.map(n => Math.abs(C[n].conv)));
+  $('f3bars').innerHTML = rows.map(n => { const v = C[n].conv, w = Math.abs(v) / lim * 50;
+    const col = n === 'Poland' ? css('--accent') : v >= 0 ? css('--blue') : css('--red');
+    return `<div class="hbar ${n === 'Poland' ? 'hl' : ''}"><span>${esc(n)}</span><div class="tr"><i style="${v >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`};background:${col};${n === 'Poland' ? 'outline:1.5px solid var(--ink)' : ''}"></i><em></em></div><span style="text-align:right">${esc(sgn(v))}</span></div>`;
+  }).join('');
+})();
+(function f4() {
+  if (!F.fired) { $('f4text').textContent = 'Needs the Transfermarkt layer.'; return; }
+  const L = F.pol_luck;
+  $('f4text').innerHTML = `After the worst third of tournaments, measured against Elo, the coach is gone by the next one ${pct(F.fired[0])} of the time; after the best third, ${pct(F.fired[2])}. `
+    + `Yet teams with a new coach do slightly <i>better</i> than their rating predicts (${esc(sgn(F.new_coach, 2))} points per game). And beating your rating at one tournament says nothing about the next (r = ${F.split_half}): “big-tournament teams” and “chokers” are mostly luck. `
+    + `Poland had 7 coaches at 8 tournaments and finished below expectation at ${L.below} of ${L.tournaments}, but that record is well within chance (p = ${L.p_two_sided.toFixed(2)}).`;
+  const lab = ['Worst third of tournaments', 'Middle third', 'Best third'], col = [css('--red'), css('--ink2'), css('--blue')];
+  $('f4bars').innerHTML = '<p class="none" style="margin:0 0 6px">Coach replaced before the next tournament</p>' +
+    F.fired.map((v, i) => `<div class="rate"><span>${lab[i]}</span><div class="tr"><i style="width:${v*100}%;background:${col[i]}"></i><b>${pct(v)}</b></div></div>`).join('');
+})();
+(function f5() {
+  const rows = F.wc_finals.slice().sort((a, b) => b.edition_year - a.edition_year), mx = Math.log10(2.2e8), mn = Math.log10(2e6);
+  const w = v => Math.max(4, (Math.log10(v) - mn) / (mx - mn) * 100);
+  $('f5text').textContent = `Croatia (4M people) and Uruguay play at the top level, but every World Cup since 2002 was won by a country of at least ${Math.floor(wcMin/1e6)} million, `
+    + `and ${F.cont_titles - F.cont_under_10m} of ${F.cont_titles} continental titles went to countries above 10 million. And small countries aren’t catching up: since the early 2000s, `
+    + `countries above 10M gained ${sgn(F.catch_up[0])} Elo on average, smaller ones ${sgn(F.catch_up[1])}.`;
+  $('f5rows').innerHTML = '<div class="wc" style="color:var(--ink2);font-size:13px"><span></span><span>Winner</span><span>Runner-up</span></div>' + rows.map(r =>
+    `<div class="wc"><b>${r.edition_year}</b><div>${esc(r.winner)} <small>${fmtPop(r.winner_pop)}</small><div class="pb" style="width:${w(r.winner_pop)}%"></div></div>
+     <div>${esc(r.runner_up)} <small>${fmtPop(r.runner_up_pop)}</small><div class="pb ru" style="width:${w(r.runner_up_pop)}%"></div></div></div>`).join('')
+    + '<p class="none" style="margin-top:8px">Bar length: population, log scale.</p>';
+})();
+
+// ------------------------------------------------------------ ranking
+const confs = [...new Set(NAMES.map(n => C[n].conf).filter(Boolean))].sort();
+$('rconf').innerHTML += confs.map(c => `<option>${esc(c)}</option>`).join('');
+let sortKey = 'over', sortDir = -1;
+function drawTable() {
+  const q = $('rq').value.trim().toLowerCase(), cf = $('rconf').value;
+  const rows = NAMES.filter(n => (!q || n.toLowerCase().includes(q)) && (!cf || C[n].conf === cf)).map(n => Object.assign({name: n}, C[n]));
+  const val = r => (sortKey === 'over' || sortKey === 'exp') && !r.rank ? null : r[sortKey];  // unranked micro-states sort last
+  rows.sort((a, b) => { const x = val(a), y = val(b);
+    if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+    return (typeof x === 'string' ? x.localeCompare(y) : x - y) * sortDir; });
+  document.querySelector('#rtable tbody').innerHTML = rows.map(r => `<tr data-n="${esc(r.name)}" class="${r.name === sel ? 'hl' : ''}">
+    <td>${r.rank ?? '–'}</td><td>${esc(r.name)}</td><td>${esc(r.conf)}</td><td>${fmtPop(r.pop)}</td>
+    <td>${r.gdp ? '$' + Math.round(r.gdp).toLocaleString('en') : '–'}</td><td>${Math.round(r.elo)}</td><td>${r.exp ? Math.round(r.exp) : '–'}</td>
+    <td class="${r.over >= 0 ? 'pos' : 'neg'}">${r.over == null ? '–' : esc(sgn(r.over))}</td><td>${fmtEur(r.val)}</td></tr>`).join('');
+}
+function highlightTable() { for (const tr of document.querySelectorAll('#rtable tbody tr')) tr.classList.toggle('hl', tr.dataset.n === sel); }
+document.querySelectorAll('#rtable th').forEach(th => th.addEventListener('click', () => {
+  const k = th.dataset.k; sortDir = k === sortKey ? -sortDir : (['name', 'conf', 'rank'].includes(k) ? 1 : -1); sortKey = k; drawTable(); }));
+document.querySelector('#rtable tbody').addEventListener('click', e => { const tr = e.target.closest('tr'); if (tr) { select(tr.dataset.n); $('country').scrollIntoView({behavior: 'smooth'}); } });
+$('rq').addEventListener('input', drawTable); $('rconf').addEventListener('change', drawTable);
+
+// ------------------------------------------------------------ boot
+drawTable();
+select(sel);
+const redraw = () => render();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+new MutationObserver(redraw).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
