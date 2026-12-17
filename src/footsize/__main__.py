@@ -31,7 +31,11 @@ def main(argv: list[str] | None = None) -> None:
     if args.step in ("download", "all"):
         ingest.download_all(force=args.force)
         if args.transfermarkt:
-            ingest.download_transfermarkt(force=args.force)
+            try:
+                ingest.download_transfermarkt(force=args.force)
+            except Exception as exc:  # optional layer: keep the core pipeline running
+                logging.getLogger("footsize").warning(
+                    "Transfermarkt download failed (%s); building without the talent layer", exc)
     if args.step in ("build", "all"):
         con = pipeline.build()
         pipeline.export(con)

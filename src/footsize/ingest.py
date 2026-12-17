@@ -15,6 +15,12 @@ from .config import DATA_RAW, SOURCES, TRANSFERMARKT, TRANSFERMARKT_FILES, TRANS
 
 log = logging.getLogger(__name__)
 MANIFEST = DATA_RAW / "MANIFEST.json"
+# Some hosts (e.g. Cloudflare R2) reject Python's default User-Agent with HTTP 403.
+USER_AGENT = "Mozilla/5.0 (compatible; footsize/1.0; +https://github.com/PeterCode-cmd/football-size-matters)"
+
+
+def _open(url: str, timeout: int):
+    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": USER_AGENT}), timeout=timeout)
 
 
 def _sha256(path) -> str:
@@ -36,7 +42,7 @@ def download_all(force: bool = False) -> dict:
         else:
             log.info("download %s", src.url)
             tmp = target.with_suffix(target.suffix + ".part")
-            with urllib.request.urlopen(src.url, timeout=120) as resp, open(tmp, "wb") as out:
+            with _open(src.url, 120) as resp, open(tmp, "wb") as out:
                 out.write(resp.read())
             tmp.replace(target)
             manifest.setdefault(src.name, {})["retrieved_at"] = (
@@ -70,7 +76,7 @@ def download_transfermarkt(force: bool = False, url: str = TRANSFERMARKT_URL) ->
         return
     archive = TRANSFERMARKT / "bundle.zip.part"
     log.info("download %s", url)
-    with urllib.request.urlopen(url, timeout=600) as resp, open(archive, "wb") as out:
+    with _open(url, 600) as resp, open(archive, "wb") as out:
         while chunk := resp.read(1 << 20):
             out.write(chunk)
     with zipfile.ZipFile(archive) as zf:
